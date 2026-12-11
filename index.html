@@ -102,6 +102,9 @@
                         <div id="live-clock" class="text-sm font-bold text-slate-800 font-mono">00:00:00</div>
                         <div id="live-date" class="text-[11px] text-slate-500">Memuat tanggal...</div>
                     </div>
+                    <button onclick="fetchFromGoogleSheets(true)" id="btn-sync-db" class="p-2.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl border border-slate-200 transition-all" title="Muat Ulang Data dari Google Sheets">
+                        <i class="fa-solid fa-rotate text-base"></i>
+                    </button>
                     <button onclick="openSettingsModal()" class="p-2.5 text-slate-600 hover:text-sheets-600 hover:bg-sheets-50 rounded-xl border border-slate-200 transition-all" title="Konfigurasi Webhook Google Sheets">
                         <i class="fa-solid fa-plug text-base"></i>
                     </button>
@@ -245,9 +248,10 @@
 
                             <!-- Row 3: Asal Institusi (Dropdown + Quick Add) -->
                             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                <div class="flex justify-between items-center mb-1.5">
+                                <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
                                     <label class="block text-sm font-semibold text-slate-700">
                                         5. Asal Institusi / Perusahaan <span class="text-red-500">*</span>
+                                        <span id="db-status-institusi" class="ml-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-200 text-slate-600">Lokal</span>
                                     </label>
                                     <button type="button" onclick="toggleQuickAdd('institusi')" class="text-xs font-semibold text-sheets-600 hover:text-sheets-700 flex items-center gap-1 bg-sheets-50 px-2.5 py-1 rounded-lg border border-sheets-200 transition">
                                         <i class="fa-solid fa-plus"></i> Tambah Institusi Baru
@@ -326,9 +330,10 @@
 
                             <!-- Row 5: Tujuan Kunjungan (Dropdown + Quick Add) -->
                             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                <div class="flex justify-between items-center mb-1.5">
+                                <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
                                     <label class="block text-sm font-semibold text-slate-700">
                                         8. Tujuan Kunjungan <span class="text-red-500">*</span>
+                                        <span id="db-status-tujuan" class="ml-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-200 text-slate-600">Lokal</span>
                                     </label>
                                     <button type="button" onclick="toggleQuickAdd('tujuan')" class="text-xs font-semibold text-purple-600 hover:text-purple-700 flex items-center gap-1 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200 transition">
                                         <i class="fa-solid fa-plus"></i> Tambah Tujuan Baru
@@ -693,7 +698,7 @@
             updateClock();
             setInterval(updateClock, 1000);
             refreshUI();
-            fetchFromGoogleSheets(); // Otomatis sinkronisasi dengan Master Spreadsheet saat web dibuka
+            fetchFromGoogleSheets(false); // Otomatis sinkronisasi dengan Master Spreadsheet saat web dibuka
         };
 
         function loadAllData() {
@@ -761,27 +766,46 @@
 
         // --- 4. TAB NAVIGATION ---
         function switchTab(tabName) {
-            // Hide all sections
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            // Reset all tab buttons
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('tab-active');
                 btn.classList.add('text-slate-600');
             });
 
-            // Show selected section & highlight tab
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-${tabName}`);
             activeBtn.classList.add('tab-active');
             activeBtn.classList.remove('text-slate-600');
 
-            // Stop camera if leaving registration tab
             if (tabName !== 'registrasi') {
                 stopCamera();
             }
         }
 
-        // --- 5. FORM HANDLING & VEHICLE LOGIC ---
+        // --- 5. FORM HANDLING & VALIDATION ---
+        function validateEmailField(inputEl) {
+            const val = inputEl.value.trim();
+            const errorMsg = document.getElementById('email-error-msg');
+            if (!val) {
+                inputEl.setCustomValidity('');
+                inputEl.classList.remove('border-red-500', 'focus:ring-red-500');
+                errorMsg.classList.add('hidden');
+                return true;
+            }
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            if (!emailRegex.test(val)) {
+                inputEl.setCustomValidity('Format email tidak valid');
+                inputEl.classList.add('border-red-500', 'focus:ring-red-500');
+                errorMsg.classList.remove('hidden');
+                return false;
+            } else {
+                inputEl.setCustomValidity('');
+                inputEl.classList.remove('border-red-500', 'focus:ring-red-500');
+                errorMsg.classList.add('hidden');
+                return true;
+            }
+        }
+
         function handleIdTypeChange(idType) {
             const idInput = document.getElementById('input-identitas');
             const placeholders = {
@@ -833,23 +857,17 @@
                 showToast('Masukkan nama institusi terlebih dahulu!', 'error');
                 return;
             }
-            // Pastikan daftar bawaan tetap terjaga jika state kosong
-            if (!Array.isArray(institutions) || institutions.length === 0) {
-                institutions = [...defaultInstitutions];
-            }
-            // Check duplicate
             const exists = institutions.find(i => i.nama.toLowerCase() === nama.toLowerCase());
             if (!exists) {
-                const newInst = {
+                const newItem = {
                     id: 'INST-' + Date.now(),
                     nama: nama,
                     kategori: kategori
                 };
-                institutions = [newInst, ...institutions];
+                institutions = [newItem, ...institutions];
                 saveToStorage();
                 populateDropdowns();
-                syncToGoogleSheets('SEED_MASTER', { institutions, purposes });
-                syncToGoogleSheets('ADD_INSTITUSI', newInst);
+                syncToGoogleSheets('ADD_INSTITUSI', newItem);
             }
             document.getElementById('input-institusi').value = exists ? exists.nama : nama;
             input.value = '';
@@ -862,28 +880,23 @@
             const input = document.getElementById('new-tujuan-name');
             const divisiInput = document.getElementById('new-tujuan-divisi');
             const nama = input.value.trim();
-            const divisi = (divisiInput && divisiInput.value.trim()) ? divisiInput.value.trim() : 'Umum';
+            const divisi = divisiInput && divisiInput.value.trim() ? divisiInput.value.trim() : 'Umum';
 
             if (!nama) {
                 showToast('Masukkan tujuan kunjungan terlebih dahulu!', 'error');
                 return;
             }
-            // Pastikan daftar tujuan bawaan tetap terjaga (tidak hilang)
-            if (!Array.isArray(purposes) || purposes.length === 0) {
-                purposes = [...defaultPurposes];
-            }
             const exists = purposes.find(p => p.nama.toLowerCase() === nama.toLowerCase());
             if (!exists) {
-                const newPurp = {
+                const newItem = {
                     id: 'TUJ-' + Date.now(),
                     nama: nama,
                     divisi: divisi
                 };
-                purposes = [newPurp, ...purposes];
+                purposes = [newItem, ...purposes];
                 saveToStorage();
                 populateDropdowns();
-                syncToGoogleSheets('SEED_MASTER', { institutions, purposes });
-                syncToGoogleSheets('ADD_TUJUAN', newPurp);
+                syncToGoogleSheets('ADD_TUJUAN', newItem);
             }
             document.getElementById('input-tujuan').value = exists ? exists.nama : nama;
             input.value = '';
@@ -892,49 +905,21 @@
             showToast(`Tujuan "${nama}" (Divisi: ${divisi}) ditambahkan & dipilih!`, 'success');
         }
 
-        function isValidEmailFormat(email) {
-            if (!email) return true; // Opsional jika kosong
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-            return emailRegex.test(email);
-        }
-
-        function validateEmailField(inputEl) {
-            const val = inputEl.value.trim();
-            const errMsg = document.getElementById('email-error-msg');
-            if (!val) {
-                inputEl.setCustomValidity('');
-                inputEl.classList.remove('border-red-500', 'focus:ring-red-500');
-                if (errMsg) errMsg.classList.add('hidden');
-                return true;
-            }
-            if (!isValidEmailFormat(val)) {
-                inputEl.setCustomValidity('Format alamat email tidak valid');
-                inputEl.classList.add('border-red-500', 'focus:ring-red-500');
-                if (errMsg) errMsg.classList.remove('hidden');
-                return false;
-            } else {
-                inputEl.setCustomValidity('');
-                inputEl.classList.remove('border-red-500', 'focus:ring-red-500');
-                if (errMsg) errMsg.classList.add('hidden');
-                return true;
-            }
-        }
-
         function handleVisitorSubmit(e) {
             e.preventDefault();
+
+            const emailInput = document.getElementById('input-email');
+            if (!validateEmailField(emailInput)) {
+                emailInput.focus();
+                showToast('Periksa kembali format alamat email yang dimasukkan.', 'error');
+                return;
+            }
 
             const nama = document.getElementById('input-nama').value.trim();
             const jenisIdentitas = document.getElementById('input-jenis-identitas').value;
             const identitas = document.getElementById('input-identitas').value.trim();
             const kontak = document.getElementById('input-kontak').value.trim();
-            const emailInputEl = document.getElementById('input-email');
-            const emailRaw = emailInputEl.value.trim();
-            if (emailRaw && !validateEmailField(emailInputEl)) {
-                emailInputEl.focus();
-                showToast('Format alamat email tidak valid! Periksa kembali atau kosongkan jika tidak ada.', 'error');
-                return;
-            }
-            const email = emailRaw || '-';
+            const email = emailInput.value.trim() || '-';
             const institusi = document.getElementById('input-institusi').value;
             const kendaraan = document.querySelector('input[name="kendaraan"]:checked').value;
             const platRaw = document.getElementById('input-plat').value.trim().toUpperCase();
@@ -965,6 +950,7 @@
 
             // Reset Form
             document.getElementById('visitor-form').reset();
+            validateEmailField(emailInput);
             handleIdTypeChange('KTP');
             handleVehicleChange('Motor');
             resetPhoto();
@@ -972,8 +958,8 @@
 
             refreshUI();
             showToast(`Check-In berhasil! ${nama} tercatat pada ${waktuMulai}`, 'success');
-            showCheckInWaBanner(newVisitor);
             switchTab('pengunjung');
+            showCheckInWaBanner(newVisitor);
         }
 
         function handleCheckOut(visitorId) {
@@ -1045,7 +1031,6 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-            // Compress as JPEG to keep LocalStorage lightweight
             currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
             preview.src = currentPhotoBase64;
             preview.classList.remove('hidden');
@@ -1063,7 +1048,6 @@
             reader.onload = function (e) {
                 const img = new Image();
                 img.onload = function () {
-                    // Resize image to max 320px width for clean storage
                     const canvas = document.createElement('canvas');
                     const scale = 320 / img.width;
                     canvas.width = 320;
@@ -1094,13 +1078,51 @@
             document.getElementById('input-file-photo').value = '';
         }
 
-        // --- 7. RENDERING TABLES & DROPDOWNS ---
+        // --- 7. RENDERING TABLES, FILTERING & DROPDOWNS ---
+        function setDbStatusBadge(isSynced, isLoading = false) {
+            const badges = [
+                document.getElementById('db-status-institusi'),
+                document.getElementById('db-status-tujuan')
+            ];
+            badges.forEach(badge => {
+                if (!badge) return;
+                if (isLoading) {
+                    badge.className = 'ml-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-amber-100 text-amber-700';
+                    badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Memuat DB...';
+                } else if (isSynced) {
+                    badge.className = 'ml-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-sheets-100 text-sheets-700';
+                    badge.innerHTML = '<i class="fa-solid fa-database mr-1"></i>Sinkron Sheets';
+                } else {
+                    badge.className = 'ml-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-200 text-slate-600';
+                    badge.innerHTML = 'Mode Lokal';
+                }
+            });
+        }
+
         function populateDropdowns() {
             const instSelect = document.getElementById('input-institusi');
             const purpSelect = document.getElementById('input-tujuan');
 
-            instSelect.innerHTML = institutions.map(i => `<option value="${escapeHtml(i.nama)}">${escapeHtml(i.nama)}${i.kategori ? ' — [' + escapeHtml(i.kategori) + ']' : ''}</option>`).join('');
-            purpSelect.innerHTML = purposes.map(p => `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.nama)}${p.divisi ? ' — (Divisi: ' + escapeHtml(p.divisi) + ')' : ''}</option>`).join('');
+            const currentInst = instSelect.value;
+            const currentPurp = purpSelect.value;
+
+            if (!institutions || institutions.length === 0) {
+                instSelect.innerHTML = '<option value="" disabled selected>-- Belum ada data institusi --</option>';
+            } else {
+                instSelect.innerHTML = institutions.map(i => `<option value="${escapeHtml(i.nama)}">${escapeHtml(i.nama)}${i.kategori ? ' — [' + escapeHtml(i.kategori) + ']' : ''}</option>`).join('');
+                if (currentInst && institutions.some(i => i.nama === currentInst)) {
+                    instSelect.value = currentInst;
+                }
+            }
+
+            if (!purposes || purposes.length === 0) {
+                purpSelect.innerHTML = '<option value="" disabled selected>-- Belum ada data tujuan --</option>';
+            } else {
+                purpSelect.innerHTML = purposes.map(p => `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.nama)}${p.divisi ? ' — (Divisi: ' + escapeHtml(p.divisi) + ')' : ''}</option>`).join('');
+                if (currentPurp && purposes.some(p => p.nama === currentPurp)) {
+                    purpSelect.value = currentPurp;
+                }
+            }
         }
 
         function getFilteredVisitors() {
@@ -1130,8 +1152,7 @@
                     (statusFilter === 'ACTIVE' && v.status === 'Aktif') ||
                     (statusFilter === 'COMPLETED' && v.status === 'Selesai');
 
-                // Extract YYYY-MM-DD from waktuMulai (format: "YYYY-MM-DD HH:mm:ss")
-                const visitDate = v.waktuMulai ? v.waktuMulai.slice(0, 10) : '';
+                const visitDate = (v.waktuMulai || '').slice(0, 10);
                 const matchesStart = !dateStart || (visitDate && visitDate >= dateStart);
                 const matchesEnd = !dateEnd || (visitDate && visitDate <= dateEnd);
 
@@ -1399,52 +1420,6 @@
         }
 
         // --- 10. GOOGLE SHEETS WEBHOOK SYNC & CLIPBOARD ---
-        async function fetchFromGoogleSheets() {
-            const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
-            if (!webhookUrl) return;
-
-            try {
-                const response = await fetch(webhookUrl, { method: 'GET' });
-                const result = await response.json();
-
-                if (result && result.status === 'success') {
-                    // Gabungkan (merge) data dari Google Sheets dengan data bawaan/lokal agar tidak ada pilihan yang hilang
-                    if (Array.isArray(result.institutions) && result.institutions.length > 0) {
-                        const existingNames = new Set(result.institutions.map(i => i.nama.toLowerCase()));
-                        const missingDefaults = defaultInstitutions.filter(d => !existingNames.has(d.nama.toLowerCase()));
-                        institutions = [...result.institutions, ...missingDefaults];
-                        if (missingDefaults.length > 0) {
-                            syncToGoogleSheets('SEED_MASTER', { institutions: missingDefaults, purposes: [] });
-                        }
-                    } else if (institutions.length > 0) {
-                        syncToGoogleSheets('SEED_MASTER', { institutions, purposes });
-                    }
-
-                    if (Array.isArray(result.purposes) && result.purposes.length > 0) {
-                        const existingPurpNames = new Set(result.purposes.map(p => p.nama.toLowerCase()));
-                        const missingPurpDefaults = defaultPurposes.filter(d => !existingPurpNames.has(d.nama.toLowerCase()));
-                        purposes = [...result.purposes, ...missingPurpDefaults];
-                        if (missingPurpDefaults.length > 0) {
-                            syncToGoogleSheets('SEED_MASTER', { institutions: [], purposes: missingPurpDefaults });
-                        }
-                    } else if (purposes.length > 0) {
-                        syncToGoogleSheets('SEED_MASTER', { institutions: [], purposes });
-                    }
-
-                    // Sinkronkan riwayat pengunjung jika tersedia di Spreadsheet
-                    if (Array.isArray(result.visitors) && result.visitors.length > 0) {
-                        visitors = result.visitors;
-                    }
-
-                    saveToStorage();
-                    refreshUI();
-                    showToast('Data Master & Pengunjung tersinkronisasi dengan Google Sheets!', 'success');
-                }
-            } catch (err) {
-                console.warn('Gagal mengambil data awal dari Google Sheets (pastikan Apps Script sudah diperbarui dengan fungsi doGet):', err);
-            }
-        }
-
         async function syncToGoogleSheets(action, data) {
             const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
             if (!webhookUrl) return;
@@ -1459,6 +1434,70 @@
                 console.log('Synced to Google Sheets:', action);
             } catch (err) {
                 console.error('Webhook sync error:', err);
+            }
+        }
+
+        async function fetchFromGoogleSheets(manualTrigger = false) {
+            const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+            if (!webhookUrl) {
+                setDbStatusBadge(false, false);
+                if (manualTrigger) {
+                    showToast('URL Webhook belum diatur. Klik ikon plug di kanan atas untuk menghubungkan Google Sheets.', 'info');
+                }
+                return;
+            }
+
+            setDbStatusBadge(false, true);
+            const syncIcon = document.querySelector('#btn-sync-db i');
+            if (syncIcon) syncIcon.classList.add('fa-spin');
+
+            try {
+                const separator = webhookUrl.includes('?') ? '&' : '?';
+                const fetchUrl = `${webhookUrl}${separator}t=${Date.now()}`;
+
+                const response = await fetch(fetchUrl, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result && result.status === 'success') {
+                    if (Array.isArray(result.institutions) && result.institutions.length > 0) {
+                        institutions = result.institutions;
+                    } else if (institutions.length > 0) {
+                        syncToGoogleSheets('SEED_MASTER', { institutions, purposes: [] });
+                    }
+
+                    if (Array.isArray(result.purposes) && result.purposes.length > 0) {
+                        purposes = result.purposes;
+                    } else if (purposes.length > 0) {
+                        syncToGoogleSheets('SEED_MASTER', { institutions: [], purposes });
+                    }
+
+                    if (Array.isArray(result.visitors) && result.visitors.length > 0) {
+                        visitors = result.visitors;
+                    }
+
+                    saveToStorage();
+                    refreshUI();
+                    setDbStatusBadge(true, false);
+                    showToast(`Database tersinkronisasi (${institutions.length} Institusi, ${purposes.length} Tujuan).`, 'success');
+                } else {
+                    throw new Error(result.message || 'Respon tidak valid dari Google Apps Script');
+                }
+            } catch (err) {
+                console.warn('Gagal mengambil data dari Google Sheets:', err);
+                setDbStatusBadge(false, false);
+                if (manualTrigger) {
+                    showToast('Gagal memuat data dari Spreadsheet. Pastikan Web App sudah di-deploy dengan akses "Siapa saja".', 'error');
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
         }
 
