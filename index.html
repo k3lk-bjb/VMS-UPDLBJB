@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VMS Pro - Visitor Management System (Google Sheets Edition)</title>
+    <title>VMS UPDL Banjarbaru - Visitor Management System</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -73,17 +73,26 @@
             <div class="flex flex-col sm:flex-row justify-between items-center py-3 gap-3">
                 <!-- Logo & Title -->
                 <div class="flex items-center space-x-3 w-full sm:w-auto">
-                    <div class="w-10 h-10 rounded-xl bg-sheets-500 flex items-center justify-center text-white shadow-md shadow-sheets-500/20 flex-shrink-0">
-                        <i class="fa-solid fa-table-cells text-xl"></i>
+                    <div class="w-11 h-11 rounded-xl bg-[#0070B8] flex items-center justify-center shadow-md shadow-sky-600/20 flex-shrink-0 border border-sky-400/30 relative overflow-hidden">
+                        <!-- Custom PLN Style Logo SVG (Petir Kuning & Gelombang Merah/Biru) -->
+                        <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo PLN">
+                            <rect width="64" height="64" rx="10" fill="#FFE600"/>
+                            <!-- Tiga Garis Gelombang Merah PLN -->
+                            <path d="M12 24H52V28H12V24Z" fill="#E31E24"/>
+                            <path d="M12 32H52V36H12V32Z" fill="#E31E24"/>
+                            <path d="M12 40H52V44H12V40Z" fill="#E31E24"/>
+                            <!-- Simbol Petir Biru PLN -->
+                            <path d="M36 10L20 34H31L27 54L44 29H33L36 10Z" fill="#0070B8" stroke="#FFE600" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="text-lg font-bold text-slate-900 leading-tight">VMS Spreadsheet Portal</h1>
-                            <span class="px-2 py-0.5 text-[11px] font-medium bg-sheets-50 text-sheets-600 rounded-full border border-sheets-100">
-                                <i class="fa-solid fa-cloud-check mr-1"></i>Sync Ready
+                            <h1 class="text-lg font-bold text-slate-900 leading-tight">VMS UPDL Banjarbaru</h1>
+                            <span class="px-2 py-0.5 text-[11px] font-medium bg-sky-50 text-sky-700 rounded-full border border-sky-200">
+                                <i class="fa-solid fa-bolt text-amber-500 mr-1"></i>PLN UPDL
                             </span>
                         </div>
-                        <p class="text-xs text-slate-500">Sistem Manajemen Pengunjung Terintegrasi Google Sheets</p>
+                        <p class="text-xs text-slate-500">Visitor Management System — PT PLN (Persero) UPDL Banjarbaru</p>
                     </div>
                 </div>
 
@@ -107,20 +116,8 @@
                 </button>
                 <button onclick="switchTab('pengunjung')" id="tab-pengunjung" class="tab-btn text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap py-2.5 px-4 text-sm rounded-t-lg transition-all flex items-center gap-2">
                     <i class="fa-solid fa-table text-sheets-500"></i>
-                    <span>Sheet 1: Data Pengunjung</span>
+                    <span>Data Pengunjung</span>
                     <span id="badge-active-count" class="ml-1 bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-                </button>
-                <button onclick="switchTab('institusi')" id="tab-institusi" class="tab-btn text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap py-2.5 px-4 text-sm rounded-t-lg transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-building text-blue-500"></i>
-                    <span>Sheet 2: Master Institusi</span>
-                </button>
-                <button onclick="switchTab('tujuan')" id="tab-tujuan" class="tab-btn text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap py-2.5 px-4 text-sm rounded-t-lg transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-bullseye text-purple-500"></i>
-                    <span>Sheet 3: Master Tujuan</span>
-                </button>
-                <button onclick="switchTab('appscript')" id="tab-appscript" class="tab-btn text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap py-2.5 px-4 text-sm rounded-t-lg transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-code text-slate-700"></i>
-                    <span>Kode Apps Script (Backend)</span>
                 </button>
             </nav>
         </div>
@@ -173,7 +170,7 @@
                         <h2 class="text-lg font-bold flex items-center gap-2">
                             <i class="fa-solid fa-clipboard-user"></i> Form Registrasi Pengunjung Baru
                         </h2>
-                        <p class="text-xs text-sheets-50 opacity-90">Data akan otomatis tercatat ke Sheet "Data Pengunjung" beserta waktu Check-In.</p>
+                        <p class="text-xs text-sheets-50 opacity-90">Data akan otomatis tercatat ke Data Pengunjung beserta waktu Check-In.</p>
                     </div>
                     <span class="hidden sm:inline-block text-xs bg-white/20 px-3 py-1 rounded-full font-medium">
                         Auto-Timestamp Aktif
@@ -257,12 +254,31 @@
                                 </select>
 
                                 <!-- Inline Quick Add Institusi Box -->
-                                <div id="quick-add-institusi" class="hidden mt-3 pt-3 border-t border-slate-200 flex flex-col sm:flex-row gap-2">
-                                    <input type="text" id="new-institusi-name" placeholder="Ketik nama institusi/perusahaan baru..."
-                                        class="flex-grow px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-sheets-500 outline-none">
-                                    <button type="button" onclick="saveQuickInstitusi()" class="px-4 py-2 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap">
-                                        Simpan ke Master
-                                    </button>
+                                <div id="quick-add-institusi" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2.5">
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                        <div class="sm:col-span-7">
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Institusi / Perusahaan</label>
+                                            <input type="text" id="new-institusi-name" placeholder="Ketik nama institusi/perusahaan baru..."
+                                                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sheets-500 outline-none">
+                                        </div>
+                                        <div class="sm:col-span-5">
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori Institusi</label>
+                                            <select id="new-institusi-kategori"
+                                                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sheets-500 outline-none">
+                                                <option value="Perusahaan Swasta">Perusahaan Swasta</option>
+                                                <option value="Instansi Pemerintah">Instansi Pemerintah</option>
+                                                <option value="BUMN / BUMD">BUMN / BUMD</option>
+                                                <option value="Akademisi / Universitas">Akademisi / Universitas</option>
+                                                <option value="Vendor / Mitra">Vendor / Mitra</option>
+                                                <option value="Umum / Pribadi">Umum / Pribadi</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="button" onclick="saveQuickInstitusi()" class="px-4 py-2 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap flex items-center gap-1.5">
+                                            <i class="fa-solid fa-check"></i> Simpan ke Master Institusi
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -319,12 +335,24 @@
                                 </select>
 
                                 <!-- Inline Quick Add Tujuan Box -->
-                                <div id="quick-add-tujuan" class="hidden mt-3 pt-3 border-t border-slate-200 flex flex-col sm:flex-row gap-2">
-                                    <input type="text" id="new-tujuan-name" placeholder="Ketik tujuan kunjungan baru..."
-                                        class="flex-grow px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
-                                    <button type="button" onclick="saveQuickTujuan()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap">
-                                        Simpan ke Master
-                                    </button>
+                                <div id="quick-add-tujuan" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2.5">
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                        <div class="sm:col-span-7">
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Tujuan Kunjungan</label>
+                                            <input type="text" id="new-tujuan-name" placeholder="Ketik tujuan kunjungan baru..."
+                                                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                                        </div>
+                                        <div class="sm:col-span-5">
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Divisi / Bagian Terkait</label>
+                                            <input type="text" id="new-tujuan-divisi" placeholder="Contoh: Akademik / Umum / IT"
+                                                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="button" onclick="saveQuickTujuan()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap flex items-center gap-1.5">
+                                            <i class="fa-solid fa-check"></i> Simpan ke Master Tujuan
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -399,18 +427,39 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 2: SHEET 1 - DATA PENGUNJUNG (SPREADSHEET VIEW)                   -->
+        <!-- TAB 2: DATA PENGUNJUNG (SPREADSHEET VIEW)                             -->
         <!-- ===================================================================== -->
         <section id="view-pengunjung" class="view-section hidden">
+            <!-- Quick WhatsApp Confirmation Banner (Muncul otomatis setelah Check-In baru) -->
+            <div id="checkin-wa-banner" class="hidden mb-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-emerald-950">Check-In Berhasil! Kirim Bukti Kunjungan ke WhatsApp?</h3>
+                        <p id="checkin-wa-desc" class="text-xs text-emerald-700 mt-0.5">Kirim detail registrasi langsung ke nomor kontak pengunjung dalam 1 klik.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button id="btn-banner-send-wa" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Kirim Bukti WA Sekarang
+                    </button>
+                    <button onclick="closeWaBanner()" type="button" class="p-2 text-emerald-700 hover:bg-emerald-100 rounded-xl transition" title="Tutup">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <!-- Spreadsheet Toolbar -->
                 <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                     <div>
                         <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
                             <span class="w-3 h-3 rounded-sm bg-sheets-500 inline-block"></span>
-                            Sheet 1: Data Pengunjung
+                            Data Pengunjung
                         </h2>
-                        <p class="text-xs text-slate-500">Log kunjungan real-time. Klik <strong>"Check-Out"</strong> saat pengunjung selesai berkunjung.</p>
+                        <p class="text-xs text-slate-500">Log kunjungan real-time. Klik <strong>"Kirim WA"</strong> untuk pesan otomatis atau <strong>"Check-Out"</strong> saat selesai.</p>
                     </div>
 
                     <!-- Search, Filter & Export Controls -->
@@ -418,8 +467,22 @@
                         <div class="relative flex-grow sm:flex-grow-0">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                             <input type="text" id="search-visitor" onkeyup="renderVisitorTable()" placeholder="Cari nama, KTP/SIM, plat..."
-                                class="w-full sm:w-56 pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 outline-none bg-white">
+                                class="w-full sm:w-52 pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 outline-none bg-white">
                         </div>
+
+                        <!-- Date Range Filter -->
+                        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-slate-300 text-xs">
+                            <i class="fa-regular fa-calendar text-slate-400"></i>
+                            <input type="date" id="filter-date-start" onchange="renderVisitorTable()" title="Dari Tanggal"
+                                class="text-xs text-slate-700 outline-none bg-transparent cursor-pointer">
+                            <span class="text-slate-400 font-medium">-</span>
+                            <input type="date" id="filter-date-end" onchange="renderVisitorTable()" title="Sampai Tanggal"
+                                class="text-xs text-slate-700 outline-none bg-transparent cursor-pointer">
+                            <button type="button" id="btn-reset-date" onclick="resetDateFilter()" class="hidden text-slate-400 hover:text-red-500 ml-1" title="Reset Filter Tanggal">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </button>
+                        </div>
+
                         <select id="filter-status" onchange="renderVisitorTable()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 outline-none">
                             <option value="ALL">Semua Status</option>
                             <option value="ACTIVE">Sedang Berkunjung</option>
@@ -464,263 +527,12 @@
             </div>
         </section>
 
-        <!-- ===================================================================== -->
-        <!-- TAB 3: SHEET 2 - MASTER INSTITUSI PENGUNJUNG                          -->
-        <!-- ===================================================================== -->
-        <section id="view-institusi" class="view-section hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Form Add Master Institusi -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
-                    <h3 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-                        <i class="fa-solid fa-building-circle-arrow-right text-blue-600"></i>
-                        Tambah Master Institusi
-                    </h3>
-                    <p class="text-xs text-slate-500 mb-4">Daftar ini muncul sebagai pilihan dropdown pada Form Registrasi.</p>
-                    
-                    <form onsubmit="handleAddMasterInstitusi(event)" class="space-y-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Institusi / Perusahaan <span class="text-red-500">*</span></label>
-                            <input type="text" id="master-institusi-nama" required placeholder="Contoh: PT Telkom Indonesia"
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
-                            <select id="master-institusi-kategori" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                                <option value="Perusahaan Swasta">Perusahaan Swasta</option>
-                                <option value="Instansi Pemerintah">Instansi Pemerintah</option>
-                                <option value="BUMN / BUMD">BUMN / BUMD</option>
-                                <option value="Akademisi / Universitas">Akademisi / Universitas</option>
-                                <option value="Vendor / Mitra">Vendor / Mitra</option>
-                                <option value="Umum / Pribadi">Umum / Pribadi</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-sm">
-                            <i class="fa-solid fa-plus mr-1"></i> Tambahkan ke Sheet 2
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Table Master Institusi -->
-                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-sm bg-blue-500 inline-block"></span>
-                                Sheet 2: Master Institusi Pengunjung
-                            </h3>
-                            <p class="text-xs text-slate-500">Referensi data asal instansi tamu.</p>
-                        </div>
-                        <span id="count-institusi" class="text-xs font-bold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">0 Data</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="text-[11px] uppercase tracking-wider">
-                                    <th class="sheet-header py-2.5 px-4 w-12 text-center">No</th>
-                                    <th class="sheet-header py-2.5 px-4">Nama Institusi</th>
-                                    <th class="sheet-header py-2.5 px-4">Kategori</th>
-                                    <th class="sheet-header py-2.5 px-4 text-center w-20">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-institusi-body" class="text-xs divide-y divide-slate-200">
-                                <!-- Rendered via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- TAB 4: SHEET 3 - MASTER TUJUAN KUNJUNGAN                              -->
-        <!-- ===================================================================== -->
-        <section id="view-tujuan" class="view-section hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Form Add Master Tujuan -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
-                    <h3 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-                        <i class="fa-solid fa-bullseye text-purple-600"></i>
-                        Tambah Master Tujuan
-                    </h3>
-                    <p class="text-xs text-slate-500 mb-4">Daftar keperluan kunjungan yang dapat dipilih pengunjung.</p>
-                    
-                    <form onsubmit="handleAddMasterTujuan(event)" class="space-y-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tujuan Kunjungan <span class="text-red-500">*</span></label>
-                            <input type="text" id="master-tujuan-nama" required placeholder="Contoh: Rapat Koordinasi Proyek"
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Divisi / Bagian Terkait</label>
-                            <input type="text" id="master-tujuan-divisi" placeholder="Contoh: Umum / IT / HRD"
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none">
-                        </div>
-                        <button type="submit" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition shadow-sm">
-                            <i class="fa-solid fa-plus mr-1"></i> Tambahkan ke Sheet 3
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Table Master Tujuan -->
-                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-sm bg-purple-500 inline-block"></span>
-                                Sheet 3: Master Tujuan Kunjungan
-                            </h3>
-                            <p class="text-xs text-slate-500">Referensi keperluan kunjungan tamu.</p>
-                        </div>
-                        <span id="count-tujuan" class="text-xs font-bold bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full">0 Data</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="text-[11px] uppercase tracking-wider">
-                                    <th class="sheet-header py-2.5 px-4 w-12 text-center">No</th>
-                                    <th class="sheet-header py-2.5 px-4">Tujuan Kunjungan</th>
-                                    <th class="sheet-header py-2.5 px-4">Divisi Terkait</th>
-                                    <th class="sheet-header py-2.5 px-4 text-center w-20">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-tujuan-body" class="text-xs divide-y divide-slate-200">
-                                <!-- Rendered via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- TAB 5: KODE GOOGLE APPS SCRIPT (INTEGRASI GOOGLE SHEETS SUNGGUHAN)    -->
-        <!-- ===================================================================== -->
-        <section id="view-appscript" class="view-section hidden">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-slate-200">
-                    <div>
-                        <span class="px-2.5 py-1 text-xs font-bold bg-sheets-50 text-sheets-700 rounded-lg border border-sheets-200">
-                            Panduan Arsitektur Google Sheets
-                        </span>
-                        <h2 class="text-xl font-bold text-slate-900 mt-2">Integrasi Langsung ke Google Spreadsheet Anda</h2>
-                        <p class="text-sm text-slate-600 mt-1">
-                            Gunakan kode <strong>Google Apps Script (Code.gs)</strong> di bawah ini untuk menjadikan Google Spreadsheet Anda sebagai database backend API secara gratis.
-                        </p>
-                    </div>
-                    <button onclick="copyAppsScript()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-sm shrink-0">
-                        <i class="fa-regular fa-copy"></i> Salin Kode Code.gs
-                    </button>
-                </div>
-
-                <!-- Step by Step Guide -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="w-7 h-7 rounded-full bg-sheets-600 text-white font-bold text-xs flex items-center justify-center mb-2">1</div>
-                        <h4 class="font-bold text-sm text-slate-800">Buat Google Spreadsheet</h4>
-                        <p class="text-xs text-slate-600 mt-1">Buat file baru di Google Drive. Klik menu <strong>Ekstensi &gt; Apps Script</strong>.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="w-7 h-7 rounded-full bg-sheets-600 text-white font-bold text-xs flex items-center justify-center mb-2">2</div>
-                        <h4 class="font-bold text-sm text-slate-800">Tempel & Deploy Web App</h4>
-                        <p class="text-xs text-slate-600 mt-1">Tempel kode di bawah, lalu klik <strong>Terapkan &gt; Deployment Baru &gt; Aplikasi Web</strong> (Akses: <em>Siapa saja</em>).</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="w-7 h-7 rounded-full bg-sheets-600 text-white font-bold text-xs flex items-center justify-center mb-2">3</div>
-                        <h4 class="font-bold text-sm text-slate-800">Hubungkan URL Webhook</h4>
-                        <p class="text-xs text-slate-600 mt-1">Salin URL Web App yang muncul, lalu klik ikon <i class="fa-solid fa-plug text-sheets-600"></i> di pojok kanan atas web ini.</p>
-                    </div>
-                </div>
-
-                <!-- Code Block -->
-                <div class="relative">
-                    <pre id="apps-script-code" class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed border border-slate-700">/**
- * GOOGLE APPS SCRIPT - VISITOR MANAGEMENT SYSTEM (VMS)
- * Otomatis membuat 3 Sheet: "Data Pengunjung", "Master Institusi", dan "Master Tujuan"
- */
-
-function setupSheets() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  // 1. Setup Sheet Data Pengunjung
-  let s1 = ss.getSheetByName("Data Pengunjung") || ss.insertSheet("Data Pengunjung");
-  if (s1.getLastRow() === 0) {
-    s1.appendRow([
-      "ID Kunjungan", "Nama Pengunjung", "Jenis Kartu Identitas", "Nomor Identitas", "Nomor Kontak", 
-      "Email", "Asal Institusi", "Jenis Kendaraan", "Nomor Plat", 
-      "Tujuan Kunjungan", "Waktu Mulai (Check-In)", "Waktu Selesai (Check-Out)", 
-      "Status", "Foto (Base64/Link)"
-    ]);
-    s1.getRange("A1:N1").setFontWeight("bold").setBackground("#0F9D58").setFontColor("#FFFFFF");
-  }
-
-  // 2. Setup Sheet Master Institusi
-  let s2 = ss.getSheetByName("Master Institusi") || ss.insertSheet("Master Institusi");
-  if (s2.getLastRow() === 0) {
-    s2.appendRow(["ID", "Nama Institusi", "Kategori"]);
-    s2.getRange("A1:C1").setFontWeight("bold").setBackground("#1A73E8").setFontColor("#FFFFFF");
-  }
-
-  // 3. Setup Sheet Master Tujuan
-  let s3 = ss.getSheetByName("Master Tujuan") || ss.insertSheet("Master Tujuan");
-  if (s3.getLastRow() === 0) {
-    s3.appendRow(["ID", "Tujuan Kunjungan", "Divisi Terkait"]);
-    s3.getRange("A1:C1").setFontWeight("bold").setBackground("#9334E6").setFontColor("#FFFFFF");
-  }
-}
-
-function doPost(e) {
-  try {
-    setupSheets();
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const payload = JSON.parse(e.postData.contents);
-    const action = payload.action;
-
-    if (action === "CHECK_IN") {
-      const sheet = ss.getSheetByName("Data Pengunjung");
-      const d = payload.data;
-      sheet.appendRow([
-        d.id, d.nama, d.jenisIdentitas, "'" + d.identitas, "'" + d.kontak,
-        d.email, d.institusi, d.kendaraan, d.plat,
-        d.tujuan, d.waktuMulai, d.waktuSelesai || "-",
-        d.status, d.foto ? "Tersimpan di Sistem" : "-"
-      ]);
-      
-      // Jika institusi baru belum ada di Master Institusi, tambahkan otomatis
-      const sheetInst = ss.getSheetByName("Master Institusi");
-      const instList = sheetInst.getRange("B:B").getValues().flat();
-      if (!instList.includes(d.institusi)) {
-        sheetInst.appendRow(["INST-" + Date.now(), d.institusi, "Ditambahkan dari Form"]);
-      }
-    } 
-    else if (action === "CHECK_OUT") {
-      const sheet = ss.getSheetByName("Data Pengunjung");
-      const rows = sheet.getDataRange().getValues();
-      for (let i = 1; i < rows.length; i++) {
-        if (rows[i][0] === payload.id) {
-          sheet.getRange(i + 1, 11).setValue(payload.waktuSelesai); // Kolom K: Waktu Selesai
-          sheet.getRange(i + 1, 12).setValue("Selesai");            // Kolom L: Status
-          break;
-        }
-      }
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}</pre>
-                </div>
-            </div>
-        </section>
-
     </main>
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
-            <p>&copy; 2026 Visitor Management System (VMS) — Google Spreadsheet Architecture.</p>
+            <p>&copy; 2026 VMS UPDL Banjarbaru — PT PLN (Persero) Unit Pelaksana Pendidikan dan Pelatihan Banjarbaru.</p>
             <div class="flex items-center gap-4">
                 <button onclick="resetDemoData()" class="text-slate-400 hover:text-red-600 transition">Reset Data Demo</button>
             </div>
@@ -876,6 +688,7 @@ function doPost(e) {
             updateClock();
             setInterval(updateClock, 1000);
             refreshUI();
+            fetchFromGoogleSheets(); // Otomatis sinkronisasi dengan Master Spreadsheet saat web dibuka
         };
 
         function loadAllData() {
@@ -906,8 +719,6 @@ function doPost(e) {
         function refreshUI() {
             populateDropdowns();
             renderVisitorTable();
-            renderInstitusiTable();
-            renderTujuanTable();
             updateStats();
         }
 
@@ -1009,7 +820,10 @@ function doPost(e) {
 
         function saveQuickInstitusi() {
             const input = document.getElementById('new-institusi-name');
+            const kategoriSelect = document.getElementById('new-institusi-kategori');
             const nama = input.value.trim();
+            const kategori = kategoriSelect ? kategoriSelect.value : 'Umum / Pribadi';
+
             if (!nama) {
                 showToast('Masukkan nama institusi terlebih dahulu!', 'error');
                 return;
@@ -1017,43 +831,50 @@ function doPost(e) {
             // Check duplicate
             const exists = institutions.find(i => i.nama.toLowerCase() === nama.toLowerCase());
             if (!exists) {
-                institutions.unshift({
+                const newInst = {
                     id: 'INST-' + Date.now(),
                     nama: nama,
-                    kategori: 'Ditambahkan Cepat'
-                });
+                    kategori: kategori
+                };
+                institutions.unshift(newInst);
                 saveToStorage();
                 populateDropdowns();
-                renderInstitusiTable();
+                syncToGoogleSheets('ADD_INSTITUSI', newInst);
             }
             document.getElementById('input-institusi').value = exists ? exists.nama : nama;
             input.value = '';
+            if (kategoriSelect) kategoriSelect.selectedIndex = 0;
             document.getElementById('quick-add-institusi').classList.add('hidden');
-            showToast(`Institusi "${nama}" ditambahkan & dipilih!`, 'success');
+            showToast(`Institusi "${nama}" (${kategori}) ditambahkan & dipilih!`, 'success');
         }
 
         function saveQuickTujuan() {
             const input = document.getElementById('new-tujuan-name');
+            const divisiInput = document.getElementById('new-tujuan-divisi');
             const nama = input.value.trim();
+            const divisi = (divisiInput && divisiInput.value.trim()) ? divisiInput.value.trim() : 'Umum';
+
             if (!nama) {
                 showToast('Masukkan tujuan kunjungan terlebih dahulu!', 'error');
                 return;
             }
             const exists = purposes.find(p => p.nama.toLowerCase() === nama.toLowerCase());
             if (!exists) {
-                purposes.unshift({
+                const newPurp = {
                     id: 'TUJ-' + Date.now(),
                     nama: nama,
-                    divisi: 'Umum'
-                });
+                    divisi: divisi
+                };
+                purposes.unshift(newPurp);
                 saveToStorage();
                 populateDropdowns();
-                renderTujuanTable();
+                syncToGoogleSheets('ADD_TUJUAN', newPurp);
             }
             document.getElementById('input-tujuan').value = exists ? exists.nama : nama;
             input.value = '';
+            if (divisiInput) divisiInput.value = '';
             document.getElementById('quick-add-tujuan').classList.add('hidden');
-            showToast(`Tujuan "${nama}" ditambahkan & dipilih!`, 'success');
+            showToast(`Tujuan "${nama}" (Divisi: ${divisi}) ditambahkan & dipilih!`, 'success');
         }
 
         function handleVisitorSubmit(e) {
@@ -1101,6 +922,7 @@ function doPost(e) {
 
             refreshUI();
             showToast(`Check-In berhasil! ${nama} tercatat pada ${waktuMulai}`, 'success');
+            showCheckInWaBanner(newVisitor);
             switchTab('pengunjung');
         }
 
@@ -1227,17 +1049,23 @@ function doPost(e) {
             const instSelect = document.getElementById('input-institusi');
             const purpSelect = document.getElementById('input-tujuan');
 
-            instSelect.innerHTML = institutions.map(i => `<option value="${escapeHtml(i.nama)}">${escapeHtml(i.nama)}</option>`).join('');
-            purpSelect.innerHTML = purposes.map(p => `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.nama)}</option>`).join('');
+            instSelect.innerHTML = institutions.map(i => `<option value="${escapeHtml(i.nama)}">${escapeHtml(i.nama)}${i.kategori ? ' — [' + escapeHtml(i.kategori) + ']' : ''}</option>`).join('');
+            purpSelect.innerHTML = purposes.map(p => `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.nama)}${p.divisi ? ' — (Divisi: ' + escapeHtml(p.divisi) + ')' : ''}</option>`).join('');
         }
 
-        function renderVisitorTable() {
-            const tbody = document.getElementById('visitor-table-body');
-            const emptyState = document.getElementById('empty-visitor-state');
+        function getFilteredVisitors() {
             const query = document.getElementById('search-visitor').value.toLowerCase();
             const statusFilter = document.getElementById('filter-status').value;
+            const dateStart = document.getElementById('filter-date-start').value;
+            const dateEnd = document.getElementById('filter-date-end').value;
 
-            const filtered = visitors.filter(v => {
+            const btnResetDate = document.getElementById('btn-reset-date');
+            if (btnResetDate) {
+                if (dateStart || dateEnd) btnResetDate.classList.remove('hidden');
+                else btnResetDate.classList.add('hidden');
+            }
+
+            return visitors.filter(v => {
                 const jenisId = v.jenisIdentitas || 'KTP';
                 const matchesQuery =
                     v.nama.toLowerCase().includes(query) ||
@@ -1252,8 +1080,25 @@ function doPost(e) {
                     (statusFilter === 'ACTIVE' && v.status === 'Aktif') ||
                     (statusFilter === 'COMPLETED' && v.status === 'Selesai');
 
-                return matchesQuery && matchesStatus;
+                // Extract YYYY-MM-DD from waktuMulai (format: "YYYY-MM-DD HH:mm:ss")
+                const visitDate = v.waktuMulai ? v.waktuMulai.slice(0, 10) : '';
+                const matchesStart = !dateStart || (visitDate && visitDate >= dateStart);
+                const matchesEnd = !dateEnd || (visitDate && visitDate <= dateEnd);
+
+                return matchesQuery && matchesStatus && matchesStart && matchesEnd;
             });
+        }
+
+        function resetDateFilter() {
+            document.getElementById('filter-date-start').value = '';
+            document.getElementById('filter-date-end').value = '';
+            renderVisitorTable();
+        }
+
+        function renderVisitorTable() {
+            const tbody = document.getElementById('visitor-table-body');
+            const emptyState = document.getElementById('empty-visitor-state');
+            const filtered = getFilteredVisitors();
 
             if (filtered.length === 0) {
                 tbody.innerHTML = '';
@@ -1330,6 +1175,9 @@ function doPost(e) {
                     </td>
                     <td class="sheet-cell py-2.5 px-3 text-center whitespace-nowrap">
                         <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="sendWhatsApp('${v.id}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] shadow-sm transition flex items-center gap-1" title="Kirim Pesan WhatsApp">
+                                <i class="fa-brands fa-whatsapp"></i> Kirim WA
+                            </button>
                             ${isActive
                                 ? `<button onclick="handleCheckOut('${v.id}')" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-[11px] shadow-sm transition flex items-center gap-1">
                                      <i class="fa-solid fa-right-from-bracket"></i> Check-Out
@@ -1347,96 +1195,109 @@ function doPost(e) {
             }).join('');
         }
 
-        // --- 8. MASTER INSTITUSI & MASTER TUJUAN CRUD ---
-        function handleAddMasterInstitusi(e) {
-            e.preventDefault();
-            const nama = document.getElementById('master-institusi-nama').value.trim();
-            const kategori = document.getElementById('master-institusi-kategori').value;
-            if (!nama) return;
-
-            institutions.unshift({
-                id: 'INST-' + Date.now(),
-                nama,
-                kategori
-            });
-            saveToStorage();
-            refreshUI();
-            e.target.reset();
-            showToast(`Institusi "${nama}" ditambahkan ke Sheet 2.`, 'success');
+        // --- WHATSAPP SEMI-OTOMATIS (GRATIS VIA WA.ME + AUTO COPY FOTO) ---
+        function formatWhatsAppNumber(rawPhone) {
+            if (!rawPhone) return '';
+            let cleaned = String(rawPhone).replace(/[^0-9]/g, '');
+            if (cleaned.startsWith('0')) {
+                cleaned = '62' + cleaned.slice(1);
+            } else if (cleaned.startsWith('8')) {
+                cleaned = '62' + cleaned;
+            }
+            return cleaned;
         }
 
-        function deleteInstitusi(id) {
-            institutions = institutions.filter(i => i.id !== id);
-            saveToStorage();
-            refreshUI();
-            showToast('Data institusi dihapus.', 'info');
+        async function copyPhotoToClipboard(base64Url) {
+            if (!base64Url || !base64Url.startsWith('data:image')) return false;
+            try {
+                const img = new Image();
+                img.src = base64Url;
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                });
+
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (blob && navigator.clipboard && window.ClipboardItem) {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    return true;
+                }
+            } catch (err) {
+                console.warn('Tidak dapat menyalin foto ke clipboard:', err);
+            }
+            return false;
         }
 
-        function renderInstitusiTable() {
-            const tbody = document.getElementById('table-institusi-body');
-            document.getElementById('count-institusi').textContent = `${institutions.length} Data`;
+        async function sendWhatsApp(visitorId) {
+            const v = visitors.find(item => item.id === visitorId);
+            if (!v) return;
 
-            tbody.innerHTML = institutions.map((item, idx) => `
-                <tr class="hover:bg-blue-50/40 transition">
-                    <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400 bg-slate-50/50">${idx + 1}</td>
-                    <td class="sheet-cell py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(item.nama)}</td>
-                    <td class="sheet-cell py-2.5 px-4">
-                        <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 text-[11px] font-medium">${escapeHtml(item.kategori)}</span>
-                    </td>
-                    <td class="sheet-cell py-2.5 px-4 text-center">
-                        <button onclick="deleteInstitusi('${item.id}')" class="text-slate-400 hover:text-red-600 p-1 rounded transition" title="Hapus">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            const phone = formatWhatsAppNumber(v.kontak);
+            if (!phone || phone.length < 9) {
+                showToast('Nomor kontak pengunjung tidak valid untuk WhatsApp.', 'error');
+                return;
+            }
+
+            // Cek apakah foto berupa link Google Drive atau gambar Base64 lokal
+            const isDriveLink = v.foto && v.foto.startsWith('http');
+            const isLocalBase64 = v.foto && v.foto.startsWith('data:image');
+
+            if (isLocalBase64) {
+                const copied = await copyPhotoToClipboard(v.foto);
+                if (copied) {
+                    showToast('Foto pengunjung disalin! Tekan Ctrl+V di kolom chat WhatsApp untuk melampirkan foto.', 'success');
+                }
+            }
+
+            let message = `Halo *${v.nama}*,\n`;
+            if (v.status === 'Selesai' && v.waktuSelesai) {
+                const durasi = calculateDuration(v.waktuMulai, v.waktuSelesai);
+                message += `Terima kasih telah berkunjung ke *PLN UPDL Banjarbaru*.\n\n` +
+                           `*Ringkasan Kunjungan Anda:*\n` +
+                           `• ID Kunjungan: ${v.id}\n` +
+                           `• Asal Institusi: ${v.institusi}\n` +
+                           `• Tujuan: ${v.tujuan}\n` +
+                           `• Waktu Masuk: ${v.waktuMulai}\n` +
+                           `• Waktu Keluar: ${v.waktuSelesai}\n` +
+                           (durasi ? `• Durasi Kunjungan: ${durasi}\n` : '') +
+                           (isDriveLink ? `• Foto Bukti Kunjungan: ${v.foto}\n\n` : `\n`) +
+                           `Semoga perjalanan Anda menyenangkan.`;
+            } else {
+                message += `Registrasi kunjungan Anda di *PLN UPDL Banjarbaru* telah berhasil dicatat.\n\n` +
+                           `*Detail Kunjungan:*\n` +
+                           `• ID Kunjungan: ${v.id}\n` +
+                           `• Asal Institusi: ${v.institusi}\n` +
+                           `• Tujuan: ${v.tujuan}\n` +
+                           `• Waktu Masuk: ${v.waktuMulai}\n` +
+                           (isDriveLink ? `• Foto Bukti Kunjungan: ${v.foto}\n\n` : `\n`) +
+                           `Harap melapor kembali ke meja resepsionis saat akan Check-Out. Terima kasih.`;
+            }
+
+            const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
 
-        function handleAddMasterTujuan(e) {
-            e.preventDefault();
-            const nama = document.getElementById('master-tujuan-nama').value.trim();
-            const divisi = document.getElementById('master-tujuan-divisi').value.trim() || 'Umum';
-            if (!nama) return;
+        function showCheckInWaBanner(visitor) {
+            const banner = document.getElementById('checkin-wa-banner');
+            const desc = document.getElementById('checkin-wa-desc');
+            const btn = document.getElementById('btn-banner-send-wa');
 
-            purposes.unshift({
-                id: 'TUJ-' + Date.now(),
-                nama,
-                divisi
-            });
-            saveToStorage();
-            refreshUI();
-            e.target.reset();
-            showToast(`Tujuan "${nama}" ditambahkan ke Sheet 3.`, 'success');
+            desc.textContent = `Pengunjung: ${visitor.nama} (${visitor.kontak}) — Tujuan: ${visitor.tujuan}`;
+            btn.onclick = () => sendWhatsApp(visitor.id);
+            banner.classList.remove('hidden');
         }
 
-        function deleteTujuan(id) {
-            purposes = purposes.filter(p => p.id !== id);
-            saveToStorage();
-            refreshUI();
-            showToast('Data tujuan dihapus.', 'info');
+        function closeWaBanner() {
+            document.getElementById('checkin-wa-banner').classList.add('hidden');
         }
 
-        function renderTujuanTable() {
-            const tbody = document.getElementById('table-tujuan-body');
-            document.getElementById('count-tujuan').textContent = `${purposes.length} Data`;
-
-            tbody.innerHTML = purposes.map((item, idx) => `
-                <tr class="hover:bg-purple-50/40 transition">
-                    <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400 bg-slate-50/50">${idx + 1}</td>
-                    <td class="sheet-cell py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(item.nama)}</td>
-                    <td class="sheet-cell py-2.5 px-4">
-                        <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100 text-[11px] font-medium">${escapeHtml(item.divisi)}</span>
-                    </td>
-                    <td class="sheet-cell py-2.5 px-4 text-center">
-                        <button onclick="deleteTujuan('${item.id}')" class="text-slate-400 hover:text-red-600 p-1 rounded transition" title="Hapus">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        // --- 9. STATS & EXPORT CSV ---
+        // --- 8. STATS & EXPORT CSV ---
         function updateStats() {
             const now = new Date();
             const pad = (n) => String(n).padStart(2, '0');
@@ -1453,8 +1314,9 @@ function doPost(e) {
         }
 
         function exportToCSV() {
-            if (visitors.length === 0) {
-                showToast('Tidak ada data untuk diekspor.', 'error');
+            const dataToExport = getFilteredVisitors();
+            if (dataToExport.length === 0) {
+                showToast('Tidak ada data yang sesuai filter untuk diekspor.', 'error');
                 return;
             }
             const headers = [
@@ -1463,24 +1325,65 @@ function doPost(e) {
                 'Tujuan Kunjungan', 'Waktu Mulai', 'Waktu Selesai', 'Status'
             ];
 
-            const rows = visitors.map(v => [
+            const rows = dataToExport.map(v => [
                 v.id, v.nama, v.jenisIdentitas || 'KTP', `="${v.identitas}"`, `="${v.kontak}"`,
                 v.email, v.institusi, v.kendaraan, v.plat,
                 v.tujuan, v.waktuMulai, v.waktuSelesai || '-', v.status
             ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
 
+            const dateStart = document.getElementById('filter-date-start').value;
+            const dateEnd = document.getElementById('filter-date-end').value;
+            const suffix = (dateStart || dateEnd)
+                ? `${dateStart || 'awal'}_sd_${dateEnd || 'akhir'}`
+                : new Date().toISOString().slice(0, 10);
+
             const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement('a');
             link.setAttribute('href', encodedUri);
-            link.setAttribute('download', `Data_Pengunjung_VMS_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.setAttribute('download', `Data_Pengunjung_VMS_${suffix}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast('File CSV berhasil diunduh (siap dibuka di Google Sheets)!', 'success');
+            showToast(`File CSV (${dataToExport.length} data) berhasil diunduh!`, 'success');
         }
 
         // --- 10. GOOGLE SHEETS WEBHOOK SYNC & CLIPBOARD ---
+        async function fetchFromGoogleSheets() {
+            const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+            if (!webhookUrl) return;
+
+            try {
+                const response = await fetch(webhookUrl, { method: 'GET' });
+                const result = await response.json();
+
+                if (result && result.status === 'success') {
+                    // Jika Master Institusi di Spreadsheet masih kosong, kirimkan daftar bawaan web ke Spreadsheet
+                    if (Array.isArray(result.institutions) && result.institutions.length > 0) {
+                        institutions = result.institutions;
+                    } else if (institutions.length > 0) {
+                        syncToGoogleSheets('SEED_MASTER', { institutions, purposes });
+                    }
+
+                    // Jika Master Tujuan di Spreadsheet sudah terisi, gunakan data dari Spreadsheet
+                    if (Array.isArray(result.purposes) && result.purposes.length > 0) {
+                        purposes = result.purposes;
+                    }
+
+                    // Sinkronkan riwayat pengunjung jika tersedia di Spreadsheet
+                    if (Array.isArray(result.visitors) && result.visitors.length > 0) {
+                        visitors = result.visitors;
+                    }
+
+                    saveToStorage();
+                    refreshUI();
+                    showToast('Data Master & Pengunjung tersinkronisasi dengan Google Sheets!', 'success');
+                }
+            } catch (err) {
+                console.warn('Gagal mengambil data awal dari Google Sheets (pastikan Apps Script sudah diperbarui dengan fungsi doGet):', err);
+            }
+        }
+
         async function syncToGoogleSheets(action, data) {
             const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
             if (!webhookUrl) return;
@@ -1511,23 +1414,13 @@ function doPost(e) {
             const url = document.getElementById('webhook-url-input').value.trim();
             if (url) {
                 localStorage.setItem(STORAGE_KEYS.WEBHOOK, url);
-                showToast('URL Webhook Google Sheets disimpan!', 'success');
+                showToast('URL Webhook Google Sheets disimpan! Menyinkronkan data...', 'success');
+                fetchFromGoogleSheets();
             } else {
                 localStorage.removeItem(STORAGE_KEYS.WEBHOOK);
                 showToast('URL Webhook dihapus. Menggunakan penyimpanan lokal.', 'info');
             }
             closeSettingsModal();
-        }
-
-        function copyAppsScript() {
-            const codeText = document.getElementById('apps-script-code').innerText;
-            const textarea = document.createElement('textarea');
-            textarea.value = codeText;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('Kode Google Apps Script (Code.gs) berhasil disalin!', 'success');
         }
 
         // --- 11. PHOTO MODAL, TOASTS & UTILITIES ---
