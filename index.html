@@ -69,6 +69,15 @@
             font-weight: 600;
             border-left: 4px solid #0F9D58;
         }
+        /* Desktop Collapsible Sidebar State */
+        @media (min-width: 1024px) {
+            #left-sidebar.sidebar-collapsed {
+                width: 0 !important;
+                border-right-width: 0 !important;
+                overflow: hidden !important;
+                padding: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -77,9 +86,9 @@
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="w-full px-4 sm:px-6">
             <div class="flex justify-between items-center py-3 gap-3">
-                <!-- Left: Mobile Sidebar Toggle + Logo & Title -->
+                <!-- Left: Collapsible Sidebar Toggle + Logo & Title -->
                 <div class="flex items-center space-x-3">
-                    <button onclick="toggleSidebar()" class="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 transition-all" title="Buka Menu">
+                    <button onclick="toggleSidebar()" id="btn-toggle-sidebar" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 transition-all" title="Sembunyikan / Tampilkan Menu Samping">
                         <i class="fa-solid fa-bars text-base"></i>
                     </button>
                     <div class="w-10 h-10 rounded-xl bg-[#0070B8] flex items-center justify-center shadow-md shadow-sky-600/20 flex-shrink-0 border border-sky-400/30 relative overflow-hidden">
@@ -128,14 +137,19 @@
     <!-- Main Workspace Layout: Left Sidebar + Right Content -->
     <div class="flex flex-grow relative">
 
-        <!-- Left Sidebar Navigation -->
-        <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out pt-16 lg:pt-0 shadow-lg lg:shadow-none shrink-0">
-            <div class="p-4 space-y-6 overflow-y-auto">
+        <!-- Left Sidebar Navigation (Collapsible on Desktop & Mobile) -->
+        <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-all duration-200 ease-in-out pt-16 lg:pt-0 shadow-lg lg:shadow-none shrink-0 overflow-hidden">
+            <div class="p-4 space-y-6 overflow-y-auto w-64">
                 <!-- Menu Operasional -->
                 <div>
-                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                        Menu Operasional
-                    </p>
+                    <div class="flex items-center justify-between px-3 mb-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            Menu Operasional
+                        </p>
+                        <button onclick="toggleSidebar()" class="text-slate-400 hover:text-slate-700 text-xs p-1 rounded" title="Sembunyikan Sidebar">
+                            <i class="fa-solid fa-angles-left"></i>
+                        </button>
+                    </div>
                     <nav class="space-y-1" aria-label="Sidebar Navigation">
                         <button onclick="switchTab('registrasi')" id="tab-registrasi" class="sidebar-item sidebar-nav-active w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-xl transition-all text-left">
                             <i class="fa-solid fa-user-plus w-5 text-center"></i>
@@ -170,7 +184,7 @@
             </div>
 
             <!-- Sidebar Bottom Status -->
-            <div class="p-4 border-t border-slate-200 bg-slate-50/70">
+            <div class="p-4 border-t border-slate-200 bg-slate-50/70 w-64">
                 <div class="flex items-center gap-2.5 text-xs text-slate-600">
                     <div class="w-8 h-8 rounded-lg bg-sheets-100 text-sheets-700 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-file-excel"></i>
@@ -335,19 +349,19 @@
                                             Jumlah Rombongan <span class="text-red-500">*</span>
                                         </label>
                                         <div class="relative">
-                                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
-                                                <i class="fa-solid fa-user-group text-blue-500"></i>
+                                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                                                <i class="fa-solid fa-user-group text-blue-600"></i>
                                             </span>
                                             <input type="number" id="input-rombongan" min="1" max="500" value="1" required
-                                                class="w-full pl-8 pr-12 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm font-semibold text-slate-800">
-                                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 text-xs pointer-events-none">
+                                                class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm font-bold text-slate-800">
+                                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-400 font-medium pointer-events-none">
                                                 Orang
                                             </span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Row 3: Asal Institusi (Dropdown + Quick Add) -->
+                                <!-- Row 3: Asal Institusi (Searchable Dropdown + Quick Add) -->
                                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
                                     <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
                                         <div class="flex items-center gap-2">
@@ -362,10 +376,24 @@
                                             <i class="fa-solid fa-plus"></i> Tambah Institusi Baru
                                         </button>
                                     </div>
-                                    <select id="input-institusi" required
-                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
-                                        <!-- Populated dynamically -->
-                                    </select>
+                                    <!-- Searchable Dropdown Wrapper for Institusi -->
+                                    <div class="relative" id="dropdown-wrapper-institusi">
+                                        <input type="hidden" id="input-institusi" required>
+                                        <div class="relative">
+                                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                                            <input type="text" id="search-select-institusi" autocomplete="off"
+                                                placeholder="Ketik untuk mencari atau pilih asal institusi..."
+                                                onfocus="openSearchDropdown('institusi')"
+                                                oninput="filterSearchDropdown('institusi', this.value)"
+                                                class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
+                                            <button type="button" onclick="toggleSearchDropdown('institusi')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700">
+                                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                                            </button>
+                                        </div>
+                                        <div id="dropdown-list-institusi" class="hidden absolute z-30 mt-1 w-full max-h-60 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl divide-y divide-slate-100">
+                                            <!-- Options rendered dynamically via JS -->
+                                        </div>
+                                    </div>
 
                                     <!-- Inline Quick Add Institusi Box -->
                                     <div id="quick-add-institusi" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2.5">
@@ -426,13 +454,13 @@
                                         <label class="block text-sm font-semibold text-slate-700 mb-1">
                                             7. Nomor Plat Kendaraan <span id="plat-required-mark" class="text-red-500">*</span>
                                         </label>
-                                        <input type="text" id="input-plat" required placeholder="Contoh: DA 1234 XY"
+                                        <input type="text" id="input-plat" required placeholder="Contoh: DA 6891 KQ"
                                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm uppercase font-mono">
                                         <p id="plat-helper" class="text-[11px] text-slate-400 mt-1">Wajib diisi untuk kendaraan Motor / Mobil.</p>
                                     </div>
                                 </div>
 
-                                <!-- Row 5: Tujuan Kunjungan (Dropdown + Quick Add) -->
+                                <!-- Row 5: Tujuan Kunjungan (Searchable Dropdown + Quick Add) -->
                                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
                                     <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
                                         <div class="flex items-center gap-2">
@@ -447,10 +475,24 @@
                                             <i class="fa-solid fa-plus"></i> Tambah Tujuan Baru
                                         </button>
                                     </div>
-                                    <select id="input-tujuan" required
-                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
-                                        <!-- Populated dynamically -->
-                                    </select>
+                                    <!-- Searchable Dropdown Wrapper for Tujuan -->
+                                    <div class="relative" id="dropdown-wrapper-tujuan">
+                                        <input type="hidden" id="input-tujuan" required>
+                                        <div class="relative">
+                                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                                            <input type="text" id="search-select-tujuan" autocomplete="off"
+                                                placeholder="Ketik untuk mencari tujuan atau divisi..."
+                                                onfocus="openSearchDropdown('tujuan')"
+                                                oninput="filterSearchDropdown('tujuan', this.value)"
+                                                class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
+                                            <button type="button" onclick="toggleSearchDropdown('tujuan')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700">
+                                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                                            </button>
+                                        </div>
+                                        <div id="dropdown-list-tujuan" class="hidden absolute z-30 mt-1 w-full max-h-60 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl divide-y divide-slate-100">
+                                            <!-- Options rendered dynamically via JS -->
+                                        </div>
+                                    </div>
 
                                     <!-- Inline Quick Add Tujuan Box -->
                                     <div id="quick-add-tujuan" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2.5">
@@ -988,15 +1030,21 @@
         function toggleSidebar() {
             const sidebar = document.getElementById('left-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
-            if (!sidebar || !backdrop) return;
+            if (!sidebar) return;
 
-            const isClosed = sidebar.classList.contains('-translate-x-full');
-            if (isClosed) {
-                sidebar.classList.remove('-translate-x-full');
-                backdrop.classList.remove('hidden');
+            if (window.innerWidth >= 1024) {
+                // Desktop: Collapse / Expand sidebar width
+                sidebar.classList.toggle('sidebar-collapsed');
             } else {
-                sidebar.classList.add('-translate-x-full');
-                backdrop.classList.add('hidden');
+                // Mobile: Slide-over drawer
+                const isClosed = sidebar.classList.contains('-translate-x-full');
+                if (isClosed) {
+                    sidebar.classList.remove('-translate-x-full');
+                    if (backdrop) backdrop.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    if (backdrop) backdrop.classList.add('hidden');
+                }
             }
         }
 
@@ -1095,7 +1143,7 @@
             } else {
                 showToast(`Institusi "${exists.nama}" sudah ada, otomatis dipilih.`, 'info');
             }
-            document.getElementById('input-institusi').value = exists ? exists.nama : nama;
+            selectSearchDropdownOption('institusi', exists ? exists.nama : nama);
             input.value = '';
             document.getElementById('quick-add-institusi').classList.add('hidden');
         }
@@ -1130,7 +1178,7 @@
                 selectedValue = `${exists.nama} — (Divisi: ${exists.divisi || 'Umum'})`;
                 showToast(`Tujuan "${exists.nama}" (${exists.divisi || 'Umum'}) sudah ada, otomatis dipilih.`, 'info');
             }
-            document.getElementById('input-tujuan').value = selectedValue;
+            selectSearchDropdownOption('tujuan', selectedValue);
             input.value = '';
             if (divisiInput) divisiInput.value = '';
             document.getElementById('quick-add-tujuan').classList.add('hidden');
@@ -1173,12 +1221,25 @@
             const kontak = document.getElementById('input-kontak').value.trim();
             const email = rawEmail || '-';
             const jumlahRombongan = Math.max(1, parseInt(document.getElementById('input-rombongan').value, 10) || 1);
-            const institusi = document.getElementById('input-institusi').value;
             const kendaraan = document.querySelector('input[name="kendaraan"]:checked').value;
             const platRaw = document.getElementById('input-plat').value.trim().toUpperCase();
             const plat = kendaraan === 'Umum' ? '-' : (platRaw || '-');
-            const tujuan = document.getElementById('input-tujuan').value;
+            const institusi = document.getElementById('input-institusi').value.trim();
+            const tujuan = document.getElementById('input-tujuan').value.trim();
             const waktuMulai = getFormattedTimestamp();
+
+            if (!institusi) {
+                showToast('Silakan pilih Asal Institusi dari daftar atau tambahkan institusi baru.', 'error');
+                document.getElementById('search-select-institusi').focus();
+                openSearchDropdown('institusi');
+                return;
+            }
+            if (!tujuan) {
+                showToast('Silakan pilih Tujuan Kunjungan dari daftar atau tambahkan tujuan baru.', 'error');
+                document.getElementById('search-select-tujuan').focus();
+                openSearchDropdown('tujuan');
+                return;
+            }
 
             const newVisitor = {
                 id: 'VMS-' + Math.floor(1000 + Math.random() * 9000),
@@ -1205,6 +1266,7 @@
             // Reset Form
             document.getElementById('visitor-form').reset();
             document.getElementById('input-rombongan').value = 1;
+            populateDropdowns();
             validateEmailFormat('');
             handleIdTypeChange('KTP');
             handleVehicleChange('Motor');
@@ -1227,7 +1289,8 @@
         }
 
         function closeWaBanner() {
-            document.getElementById('checkin-wa-banner').classList.add('hidden');
+            const waBanner = document.getElementById('checkin-wa-banner');
+            if (waBanner) waBanner.classList.add('hidden');
         }
 
         function handleCheckOut(visitorId) {
@@ -1346,18 +1409,143 @@
             document.getElementById('input-file-photo').value = '';
         }
 
-        // --- 7. RENDERING TABLES, DROPDOWNS & MASTER CRUD ---
+        // --- 7. RENDERING TABLES, SEARCHABLE DROPDOWNS & MASTER CRUD ---
         function populateDropdowns() {
-            const instSelect = document.getElementById('input-institusi');
-            const purpSelect = document.getElementById('input-tujuan');
+            const instHidden = document.getElementById('input-institusi');
+            const instSearch = document.getElementById('search-select-institusi');
+            const purpHidden = document.getElementById('input-tujuan');
+            const purpSearch = document.getElementById('search-select-tujuan');
 
-            instSelect.innerHTML = institutions.map(i => `<option value="${escapeHtml(i.nama)}">${escapeHtml(i.nama)}</option>`).join('');
-            purpSelect.innerHTML = purposes.map(p => {
-                const divisiLabel = p.divisi ? ` — (Divisi: ${p.divisi})` : '';
-                const valStr = `${p.nama}${divisiLabel}`;
-                return `<option value="${escapeHtml(valStr)}">${escapeHtml(valStr)}</option>`;
-            }).join('');
+            if (institutions.length > 0) {
+                const currentInst = instHidden.value;
+                const validInst = institutions.find(i => i.nama === currentInst) ? currentInst : institutions[0].nama;
+                instHidden.value = validInst;
+                instSearch.value = validInst;
+            } else {
+                instHidden.value = '';
+                instSearch.value = '';
+            }
+
+            if (purposes.length > 0) {
+                const formattedPurposes = purposes.map(p => {
+                    const divisiLabel = p.divisi ? ` — (Divisi: ${p.divisi})` : '';
+                    return `${p.nama}${divisiLabel}`;
+                });
+                const currentPurp = purpHidden.value;
+                const validPurp = formattedPurposes.includes(currentPurp) ? currentPurp : formattedPurposes[0];
+                purpHidden.value = validPurp;
+                purpSearch.value = validPurp;
+            } else {
+                purpHidden.value = '';
+                purpSearch.value = '';
+            }
+
+            renderSearchDropdownList('institusi', '');
+            renderSearchDropdownList('tujuan', '');
         }
+
+        function openSearchDropdown(type) {
+            const otherType = type === 'institusi' ? 'tujuan' : 'institusi';
+            const otherList = document.getElementById(`dropdown-list-${otherType}`);
+            if (otherList) otherList.classList.add('hidden');
+
+            const searchInput = document.getElementById(`search-select-${type}`);
+            if (searchInput) searchInput.select();
+
+            renderSearchDropdownList(type, '');
+            const listEl = document.getElementById(`dropdown-list-${type}`);
+            if (listEl) listEl.classList.remove('hidden');
+        }
+
+        function toggleSearchDropdown(type) {
+            const listEl = document.getElementById(`dropdown-list-${type}`);
+            if (!listEl) return;
+            if (listEl.classList.contains('hidden')) {
+                openSearchDropdown(type);
+            } else {
+                listEl.classList.add('hidden');
+            }
+        }
+
+        function filterSearchDropdown(type, query) {
+            const hiddenInput = document.getElementById(`input-${type}`);
+            if (hiddenInput) hiddenInput.value = '';
+            renderSearchDropdownList(type, query);
+            const listEl = document.getElementById(`dropdown-list-${type}`);
+            if (listEl) listEl.classList.remove('hidden');
+        }
+
+        function selectSearchDropdownOption(type, value) {
+            const hiddenInput = document.getElementById(`input-${type}`);
+            const searchInput = document.getElementById(`search-select-${type}`);
+            const listEl = document.getElementById(`dropdown-list-${type}`);
+
+            if (hiddenInput) hiddenInput.value = value;
+            if (searchInput) searchInput.value = value;
+            if (listEl) listEl.classList.add('hidden');
+        }
+
+        function renderSearchDropdownList(type, query = '') {
+            const listEl = document.getElementById(`dropdown-list-${type}`);
+            if (!listEl) return;
+            const q = String(query || '').trim().toLowerCase();
+
+            if (type === 'institusi') {
+                const matches = institutions.filter(i =>
+                    i.nama.toLowerCase().includes(q) ||
+                    (i.kategori || '').toLowerCase().includes(q)
+                );
+                if (matches.length === 0) {
+                    listEl.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500 text-center">Tidak ditemukan institusi untuk "<strong>${escapeHtml(query)}</strong>". Klik <strong>+ Tambah Institusi Baru</strong> di atas.</div>`;
+                    return;
+                }
+                listEl.innerHTML = matches.map(item => `
+                    <button type="button" onclick="selectSearchDropdownOption('institusi', '${escapeHtml(item.nama).replace(/'/g, "\\'")}')"
+                        class="w-full text-left px-3.5 py-2.5 hover:bg-sheets-50 transition flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-800">${escapeHtml(item.nama)}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shrink-0">${escapeHtml(item.kategori || 'Umum')}</span>
+                    </button>
+                `).join('');
+            } else if (type === 'tujuan') {
+                const matches = purposes.filter(p =>
+                    p.nama.toLowerCase().includes(q) ||
+                    (p.divisi || '').toLowerCase().includes(q)
+                );
+                if (matches.length === 0) {
+                    listEl.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500 text-center">Tidak ditemukan tujuan untuk "<strong>${escapeHtml(query)}</strong>". Klik <strong>+ Tambah Tujuan Baru</strong> di atas.</div>`;
+                    return;
+                }
+                listEl.innerHTML = matches.map(item => {
+                    const divisiLabel = item.divisi ? ` — (Divisi: ${item.divisi})` : '';
+                    const fullVal = `${item.nama}${divisiLabel}`;
+                    return `
+                        <button type="button" onclick="selectSearchDropdownOption('tujuan', '${escapeHtml(fullVal).replace(/'/g, "\\'")}')"
+                            class="w-full text-left px-3.5 py-2.5 hover:bg-purple-50 transition flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-800">${escapeHtml(item.nama)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-100 shrink-0">Divisi: ${escapeHtml(item.divisi || 'Umum')}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Close searchable dropdowns when clicking outside
+        document.addEventListener('click', function (e) {
+            const instWrap = document.getElementById('dropdown-wrapper-institusi');
+            const purpWrap = document.getElementById('dropdown-wrapper-tujuan');
+            if (instWrap && !instWrap.contains(e.target)) {
+                const listEl = document.getElementById('dropdown-list-institusi');
+                if (listEl) listEl.classList.add('hidden');
+                const hiddenVal = document.getElementById('input-institusi').value;
+                if (hiddenVal) document.getElementById('search-select-institusi').value = hiddenVal;
+            }
+            if (purpWrap && !purpWrap.contains(e.target)) {
+                const listEl = document.getElementById('dropdown-list-tujuan');
+                if (listEl) listEl.classList.add('hidden');
+                const hiddenVal = document.getElementById('input-tujuan').value;
+                if (hiddenVal) document.getElementById('search-select-tujuan').value = hiddenVal;
+            }
+        });
 
         function handleMasterAddInstitusi(e) {
             e.preventDefault();
