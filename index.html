@@ -460,10 +460,10 @@
 
                             <!-- Right Column: Webcam / Photo Capture (4 cols) -->
                             <div class="lg:col-span-4 flex flex-col justify-between">
-                                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center">
+                                <div id="photo-box-container" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center transition">
                                     <div class="w-full flex items-center justify-between mb-2">
-                                        <label class="text-xs font-bold text-slate-700">9. Foto Pengunjung <span class="text-slate-400 font-normal">(Kamera / Upload)</span></label>
-                                        <span id="photo-status" class="text-[11px] font-medium text-slate-500">Belum ada foto</span>
+                                        <label class="text-xs font-bold text-slate-700">9. Foto Pengunjung <span class="text-red-500">*</span> <span class="text-slate-400 font-normal">(Wajib)</span></label>
+                                        <span id="photo-status" class="text-[11px] font-semibold text-amber-600">Wajib diisi</span>
                                     </div>
 
                                     <!-- Camera / Preview Viewport -->
@@ -1236,6 +1236,15 @@
                 document.getElementById('inp-tujuan-search').focus();
                 return;
             }
+            if (!capturedPhotoData || !String(capturedPhotoData).startsWith('data:image')) {
+                const photoBox = document.getElementById('photo-box-container');
+                if (photoBox) {
+                    photoBox.classList.add('border-red-500', 'ring-2', 'ring-red-200');
+                    photoBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast('Foto pengunjung wajib diambil atau diunggah sebelum Check-In!', 'error');
+                return;
+            }
 
             // Pastikan koordinat GPS terbaru diambil sebelum menyimpan
             if (!currentGeoLocation || !currentGeoLocation.includes(',')) {
@@ -1254,7 +1263,7 @@
                 kendaraan,
                 plat,
                 tujuan,
-                geolocation: currentGeoLocation || '-',
+                geolocation: (currentGeoLocation && currentGeoLocation.includes(',')) ? currentGeoLocation : (currentGeoLocation || '-'),
                 waktuMulai: formatTimestamp(new Date()),
                 waktuSelesai: null,
                 status: 'Aktif',
@@ -1332,7 +1341,60 @@
             document.getElementById('btn-capture-cam').disabled = true;
             document.getElementById('photo-status').textContent = 'Foto diambil ✓';
             document.getElementById('photo-status').className = 'text-[11px] font-bold text-sheets-600';
+            const photoBox = document.getElementById('photo-box-container');
+            if (photoBox) photoBox.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
             showToast('Foto pengunjung berhasil diambil!', 'success');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.getElementById('photo-canvas');
+                    const maxDim = 500;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
+                    else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    capturedPhotoData = canvas.toDataURL('image/jpeg', 0.75);
+                    const preview = document.getElementById('photo-preview');
+                    preview.src = capturedPhotoData;
+                    preview.classList.remove('hidden');
+                    document.getElementById('webcam-video').classList.add('hidden');
+                    document.getElementById('camera-placeholder').classList.add('hidden');
+                    document.getElementById('photo-status').textContent = 'Foto diunggah ✓';
+                    document.getElementById('photo-status').className = 'text-[11px] font-bold text-sheets-600';
+                    const photoBox = document.getElementById('photo-box-container');
+                    if (photoBox) photoBox.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetPhotoPreview() {
+            capturedPhotoData = '';
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
+            }
+            document.getElementById('webcam-video').classList.add('hidden');
+            document.getElementById('photo-preview').classList.add('hidden');
+            document.getElementById('camera-placeholder').classList.remove('hidden');
+            document.getElementById('btn-capture-cam').disabled = true;
+            document.getElementById('photo-status').textContent = 'Wajib diisi';
+            document.getElementById('photo-status').className = 'text-[11px] font-semibold text-amber-600';
+            const photoBox = document.getElementById('photo-box-container');
+            if (photoBox) photoBox.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
         }
 
         function handleFileUpload(event) {
