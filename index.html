@@ -84,6 +84,7 @@
             overflow-y: auto;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
         }
     </style>
 </head>
@@ -276,8 +277,8 @@
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="bg-gradient-to-r from-sheets-600 to-sheets-500 px-6 py-4 text-white flex justify-between items-center">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="bg-gradient-to-r from-sheets-600 to-sheets-500 px-6 py-4 rounded-t-2xl text-white flex justify-between items-center">
                         <div>
                             <h2 class="text-lg font-bold flex items-center gap-2">
                                 <i class="fa-solid fa-clipboard-user"></i> Form Registrasi Pengunjung Baru
@@ -397,7 +398,7 @@
                                                 <i class="fa-solid fa-chevron-down text-xs"></i>
                                             </button>
                                         </div>
-                                        <div id="dropdown-list-institusi" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="searchable-dropdown-menu hidden absolute left-0 right-0 z-40 mt-1 w-full bg-white rounded-xl border border-slate-200 shadow-xl divide-y divide-slate-100">
+                                        <div id="dropdown-list-institusi" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="searchable-dropdown-menu hidden absolute left-0 right-0 z-50 mt-1 w-full bg-white rounded-xl border border-slate-300 shadow-2xl divide-y divide-slate-100">
                                             <!-- Options rendered dynamically via JS -->
                                         </div>
                                     </div>
@@ -496,7 +497,7 @@
                                                 <i class="fa-solid fa-chevron-down text-xs"></i>
                                             </button>
                                         </div>
-                                        <div id="dropdown-list-tujuan" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="searchable-dropdown-menu hidden absolute left-0 right-0 z-40 mt-1 w-full bg-white rounded-xl border border-slate-200 shadow-xl divide-y divide-slate-100">
+                                        <div id="dropdown-list-tujuan" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="searchable-dropdown-menu hidden absolute left-0 right-0 bottom-full mb-1.5 z-50 w-full bg-white rounded-xl border border-slate-300 shadow-2xl divide-y divide-slate-100">
                                             <!-- Options rendered dynamically via JS -->
                                         </div>
                                     </div>
