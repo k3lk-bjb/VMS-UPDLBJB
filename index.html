@@ -2675,34 +2675,46 @@ Terima kasih atas kunjungan Anda.`;
             }
         }
 
+        async function sendChunkToGoogleSheets(webhookUrl, action, chunkData) {
+            const bodyPayload = JSON.stringify({
+                action,
+                timestamp: new Date().toISOString(),
+                data: chunkData
+            });
+            const separator = webhookUrl.includes('?') ? '&' : '?';
+            const requestUrl = `${webhookUrl}${separator}action=${encodeURIComponent(action)}&payload=${encodeURIComponent(bodyPayload)}&t=${Date.now()}`;
+
+            const res = await fetch(requestUrl, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const result = await res.json();
+            if (!result || result.status !== 'success') {
+                throw new Error(result?.message || 'Gagal menulis ke Google Sheets');
+            }
+            return result;
+        }
+
         async function syncToGoogleSheets(action, payloadData) {
             const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
             if (!webhookUrl) return;
 
-            const bodyPayload = JSON.stringify({
-                action,
-                timestamp: new Date().toISOString(),
-                data: payloadData
-            });
-
             try {
-                // Gunakan URLSearchParams (application/x-www-form-urlencoded) via POST:
-                // Didukung native oleh Google Apps Script (e.parameter.payload) tanpa batas panjang URL & tanpa CORS preflight
-                const formBody = new URLSearchParams();
-                formBody.append('action', action);
-                formBody.append('payload', bodyPayload);
-
-                await fetch(webhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    redirect: 'follow',
-                    body: formBody
-                });
+                // Jika data berupa array besar (IMPORT_INSTITUSI / IMPORT_TUJUAN), pecah per 10 baris agar URL aman & terkonfirmasi
+                if (Array.isArray(payloadData) && payloadData.length > 10) {
+                    const chunkSize = 10;
+                    for (let i = 0; i < payloadData.length; i += chunkSize) {
+                        const chunk = payloadData.slice(i, i + chunkSize);
+                        await sendChunkToGoogleSheets(webhookUrl, action, chunk);
+                    }
+                } else {
+                    await sendChunkToGoogleSheets(webhookUrl, action, payloadData);
+                }
 
                 setDbStatusBadge(true);
             } catch (err) {
                 console.warn('Gagal mengirim data ke Google Sheets Webhook:', err);
-                showToast('Gagal menyinkronkan perubahan ke Google Sheets. Periksa koneksi / URL Web App.', 'error');
+                showToast('Gagal menyimpan ke Google Sheets. Pastikan Code.gs sudah di-deploy sebagai Versi Baru.', 'error');
             }
         }
 
