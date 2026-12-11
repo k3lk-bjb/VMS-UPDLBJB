@@ -133,11 +133,12 @@
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         <!-- KPI Summary Cards (Always visible at top) -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Pengunjung Hari Ini</p>
                     <p id="stat-today" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                    <p id="stat-today-sub" class="text-[11px] text-slate-400 mt-0.5">0 registrasi kunjungan</p>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-users"></i>
@@ -147,6 +148,7 @@
                 <div>
                     <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Sedang Berkunjung (Aktif)</p>
                     <p id="stat-active" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+                    <p id="stat-active-sub" class="text-[11px] text-slate-400 mt-0.5">0 rombongan aktif</p>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-id-badge"></i>
@@ -154,8 +156,19 @@
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Kendaraan Tamu Saat Ini</p>
+                    <p id="stat-vehicles" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+                    <p id="stat-vehicles-detail" class="text-[11px] text-slate-500 font-medium mt-0.5">0 Motor • 0 Mobil</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-square-parking"></i>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
                     <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Sudah Check-Out</p>
                     <p id="stat-completed" class="text-2xl font-bold text-sheets-600 mt-1">0</p>
+                    <p id="stat-completed-sub" class="text-[11px] text-slate-400 mt-0.5">0 registrasi selesai</p>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-sheets-50 text-sheets-600 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-circle-check"></i>
@@ -203,24 +216,9 @@
                                         class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
                                         <option value="KTP">KTP</option>
                                         <option value="SIM">SIM</option>
-                                        <option value="Paspor">Paspor</option>
-                                        <option value="Kartu Pelajar/Mahasiswa">Kartu Pelajar / Mahasiswa</option>
-                                        <option value="ID Card Instansi">ID Card Instansi</option>
-                                        <option value="Lainnya">Lainnya</option>
-                                    </select>
-                                </div>
+                            <!-- Row 2: Kontak, Email & Jumlah Rombongan -->
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                                 <div class="sm:col-span-4">
-                                    <label class="block text-sm font-semibold text-slate-700 mb-1">
-                                        2. Nomor Identitas <span class="text-red-500">*</span>
-                                    </label>
-                                    <input type="text" id="input-identitas" required placeholder="Contoh: 6371021508900001"
-                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm font-mono">
-                                </div>
-                            </div>
-
-                            <!-- Row 2: Kontak & Email -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
                                     <label class="block text-sm font-semibold text-slate-700 mb-1">
                                         3. Nomor Kontak / WhatsApp <span class="text-red-500">*</span>
                                     </label>
@@ -232,7 +230,7 @@
                                             class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
                                     </div>
                                 </div>
-                                <div>
+                                <div class="sm:col-span-5">
                                     <label class="block text-sm font-semibold text-slate-700 mb-1">
                                         4. Alamat Email <span class="text-slate-400 font-normal">(Opsional)</span>
                                     </label>
@@ -243,6 +241,21 @@
                                     <p id="email-error-msg" class="hidden text-[11px] text-red-600 mt-1 font-medium">
                                         <i class="fa-solid fa-circle-exclamation mr-1"></i>Format alamat email tidak valid (contoh: nama@domain.com).
                                     </p>
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">
+                                        Jumlah Rombongan <span class="text-red-500">*</span>
+                                    </label>
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
+                                            <i class="fa-solid fa-user-group text-blue-500"></i>
+                                        </span>
+                                        <input type="number" id="input-rombongan" required min="1" max="500" value="1"
+                                            class="w-full pl-8 pr-12 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm font-semibold">
+                                        <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 text-xs pointer-events-none">
+                                            Orang
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -515,6 +528,7 @@
                                 <th class="sheet-header py-2.5 px-3">Jenis & No. Identitas</th>
                                 <th class="sheet-header py-2.5 px-3">Kontak & Email</th>
                                 <th class="sheet-header py-2.5 px-3">Asal Institusi</th>
+                                <th class="sheet-header py-2.5 px-3 text-center">Rombongan</th>
                                 <th class="sheet-header py-2.5 px-3">Kendaraan & Plat</th>
                                 <th class="sheet-header py-2.5 px-3">Tujuan Kunjungan</th>
                                 <th class="sheet-header py-2.5 px-3">Waktu Mulai (In)</th>
@@ -643,6 +657,7 @@
                     kontak: '081251234567',
                     email: 'ahmad.fauzi@telkom.co.id',
                     institusi: 'PT Telkom Indonesia (Persero) Tbk',
+                    jumlahRombongan: 3,
                     kendaraan: 'Mobil',
                     plat: 'DA 1420 BK',
                     tujuan: 'Rapat / Meeting Koordinasi',
@@ -659,6 +674,7 @@
                     kontak: '085248990011',
                     email: 'siti.rahma@gmail.com',
                     institusi: 'Dinas Komunikasi dan Informatika',
+                    jumlahRombongan: 1,
                     kendaraan: 'Motor',
                     plat: 'DA 6891 KQ',
                     tujuan: 'Konsultasi Layanan Publik',
@@ -675,6 +691,7 @@
                     kontak: '087811223344',
                     email: 'rizky.pratama@mitratek.id',
                     institusi: 'CV Mitra Teknologi Nusantara',
+                    jumlahRombongan: 2,
                     kendaraan: 'Mobil',
                     plat: 'DA 8912 CC',
                     tujuan: 'Maintenance / Perbaikan Perangkat IT',
@@ -920,6 +937,7 @@
             const identitas = document.getElementById('input-identitas').value.trim();
             const kontak = document.getElementById('input-kontak').value.trim();
             const email = emailInput.value.trim() || '-';
+            const jumlahRombongan = Math.max(1, parseInt(document.getElementById('input-rombongan').value, 10) || 1);
             const institusi = document.getElementById('input-institusi').value;
             const kendaraan = document.querySelector('input[name="kendaraan"]:checked').value;
             const platRaw = document.getElementById('input-plat').value.trim().toUpperCase();
@@ -935,6 +953,7 @@
                 kontak,
                 email,
                 institusi,
+                jumlahRombongan,
                 kendaraan,
                 plat,
                 tujuan,
@@ -950,6 +969,7 @@
 
             // Reset Form
             document.getElementById('visitor-form').reset();
+            document.getElementById('input-rombongan').value = 1;
             validateEmailField(emailInput);
             handleIdTypeChange('KTP');
             handleVehicleChange('Motor');
@@ -957,7 +977,7 @@
             stopCamera();
 
             refreshUI();
-            showToast(`Check-In berhasil! ${nama} tercatat pada ${waktuMulai}`, 'success');
+            showToast(`Check-In berhasil! ${nama} (${jumlahRombongan} orang) tercatat pada ${waktuMulai}`, 'success');
             switchTab('pengunjung');
             showCheckInWaBanner(newVisitor);
         }
@@ -1182,6 +1202,7 @@
                 const isActive = v.status === 'Aktif';
                 const duration = !isActive ? calculateDuration(v.waktuMulai, v.waktuSelesai) : '';
                 const jenisId = v.jenisIdentitas || 'KTP';
+                const rombongan = Math.max(1, parseInt(v.jumlahRombongan, 10) || 1);
 
                 // Identity Badge Color
                 let idBadgeColor = 'bg-slate-100 text-slate-700 border-slate-200';
@@ -1227,6 +1248,11 @@
                         <div class="text-[11px] text-slate-400">${escapeHtml(v.email)}</div>
                     </td>
                     <td class="sheet-cell py-2.5 px-3 font-medium text-slate-700">${escapeHtml(v.institusi)}</td>
+                    <td class="sheet-cell py-2.5 px-3 text-center whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-bold text-[11px]">
+                            <i class="fa-solid fa-user-group text-[10px]"></i> ${rombongan} Org
+                        </span>
+                    </td>
                     <td class="sheet-cell py-2.5 px-3">
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${vehicleColor}">
                             <i class="fa-solid ${vehicleIcon}"></i> ${escapeHtml(v.kendaraan)}
@@ -1327,12 +1353,14 @@
             }
 
             let message = `Halo *${v.nama}*,\n`;
+            const rombonganCount = Math.max(1, parseInt(v.jumlahRombongan, 10) || 1);
             if (v.status === 'Selesai' && v.waktuSelesai) {
                 const durasi = calculateDuration(v.waktuMulai, v.waktuSelesai);
                 message += `Terima kasih telah berkunjung ke *PLN UPDL Banjarbaru*.\n\n` +
                            `*Ringkasan Kunjungan Anda:*\n` +
                            `• ID Kunjungan: ${v.id}\n` +
                            `• Asal Institusi: ${v.institusi}\n` +
+                           `• Jumlah Rombongan: ${rombonganCount} Orang\n` +
                            `• Tujuan: ${v.tujuan}\n` +
                            `• Waktu Masuk: ${v.waktuMulai}\n` +
                            `• Waktu Keluar: ${v.waktuSelesai}\n` +
@@ -1344,6 +1372,7 @@
                            `*Detail Kunjungan:*\n` +
                            `• ID Kunjungan: ${v.id}\n` +
                            `• Asal Institusi: ${v.institusi}\n` +
+                           `• Jumlah Rombongan: ${rombonganCount} Orang\n` +
                            `• Tujuan: ${v.tujuan}\n` +
                            `• Waktu Masuk: ${v.waktuMulai}\n` +
                            (isDriveLink ? `• Foto Bukti Kunjungan: ${v.foto}\n\n` : `\n`) +
@@ -1358,8 +1387,9 @@
             const banner = document.getElementById('checkin-wa-banner');
             const desc = document.getElementById('checkin-wa-desc');
             const btn = document.getElementById('btn-banner-send-wa');
+            const rombonganCount = Math.max(1, parseInt(visitor.jumlahRombongan, 10) || 1);
 
-            desc.textContent = `Pengunjung: ${visitor.nama} (${visitor.kontak}) — Tujuan: ${visitor.tujuan}`;
+            desc.textContent = `Pengunjung: ${visitor.nama} (${rombonganCount} Orang • ${visitor.kontak}) — Tujuan: ${visitor.tujuan}`;
             btn.onclick = () => sendWhatsApp(visitor.id);
             banner.classList.remove('hidden');
         }
@@ -1374,14 +1404,31 @@
             const pad = (n) => String(n).padStart(2, '0');
             const todayPrefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
-            const todayCount = visitors.filter(v => v.waktuMulai.startsWith(todayPrefix)).length;
-            const activeCount = visitors.filter(v => v.status === 'Aktif').length;
-            const completedCount = visitors.filter(v => v.status === 'Selesai').length;
+            const todayList = visitors.filter(v => v.waktuMulai.startsWith(todayPrefix));
+            const activeList = visitors.filter(v => v.status === 'Aktif');
+            const completedList = visitors.filter(v => v.status === 'Selesai');
 
-            document.getElementById('stat-today').textContent = todayCount;
-            document.getElementById('stat-active').textContent = activeCount;
-            document.getElementById('stat-completed').textContent = completedCount;
-            document.getElementById('badge-active-count').textContent = activeCount;
+            const todayPeople = todayList.reduce((sum, v) => sum + (Math.max(1, parseInt(v.jumlahRombongan, 10) || 1)), 0);
+            const activePeople = activeList.reduce((sum, v) => sum + (Math.max(1, parseInt(v.jumlahRombongan, 10) || 1)), 0);
+            const completedPeople = completedList.reduce((sum, v) => sum + (Math.max(1, parseInt(v.jumlahRombongan, 10) || 1)), 0);
+
+            const activeMotor = activeList.filter(v => v.kendaraan === 'Motor').length;
+            const activeMobil = activeList.filter(v => v.kendaraan === 'Mobil').length;
+            const totalActiveVehicles = activeMotor + activeMobil;
+
+            document.getElementById('stat-today').textContent = `${todayPeople} Org`;
+            document.getElementById('stat-today-sub').textContent = `${todayList.length} registrasi hari ini`;
+
+            document.getElementById('stat-active').textContent = `${activePeople} Org`;
+            document.getElementById('stat-active-sub').textContent = `${activeList.length} rombongan aktif`;
+
+            document.getElementById('stat-vehicles').textContent = `${totalActiveVehicles} Unit`;
+            document.getElementById('stat-vehicles-detail').textContent = `${activeMotor} Motor • ${activeMobil} Mobil`;
+
+            document.getElementById('stat-completed').textContent = `${completedPeople} Org`;
+            document.getElementById('stat-completed-sub').textContent = `${completedList.length} registrasi selesai`;
+
+            document.getElementById('badge-active-count').textContent = activePeople;
         }
 
         function exportToCSV() {
@@ -1392,13 +1439,13 @@
             }
             const headers = [
                 'ID Kunjungan', 'Nama Pengunjung', 'Jenis Kartu Identitas', 'Nomor Identitas', 'Nomor Kontak',
-                'Email', 'Asal Institusi', 'Jenis Kendaraan', 'Nomor Plat',
+                'Email', 'Asal Institusi', 'Jumlah Rombongan', 'Jenis Kendaraan', 'Nomor Plat',
                 'Tujuan Kunjungan', 'Waktu Mulai', 'Waktu Selesai', 'Status'
             ];
 
             const rows = dataToExport.map(v => [
                 v.id, v.nama, v.jenisIdentitas || 'KTP', `="${v.identitas}"`, `="${v.kontak}"`,
-                v.email, v.institusi, v.kendaraan, v.plat,
+                v.email, v.institusi, Math.max(1, parseInt(v.jumlahRombongan, 10) || 1), v.kendaraan, v.plat,
                 v.tujuan, v.waktuMulai, v.waktuSelesai || '-', v.status
             ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
 
