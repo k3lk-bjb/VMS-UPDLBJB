@@ -2615,7 +2615,8 @@ Terima kasih atas kunjungan Anda.`;
             setDbStatusBadge(false, true);
 
             try {
-                const res = await fetch(webhookUrl, { method: 'GET', redirect: 'follow' });
+                const separator = webhookUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${webhookUrl}${separator}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
                 const result = await res.json();
 
                 if (result && result.status === 'success') {
@@ -2682,15 +2683,17 @@ Terima kasih atas kunjungan Anda.`;
                 await fetch(webhookUrl, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action,
                         timestamp: new Date().toISOString(),
                         data: payloadData
                     })
                 });
+                setDbStatusBadge(true);
             } catch (err) {
                 console.warn('Gagal mengirim data ke Google Sheets Webhook:', err);
+                showToast('Gagal menyinkronkan perubahan ke Google Sheets. Periksa koneksi / URL Web App.', 'error');
             }
         }
 
