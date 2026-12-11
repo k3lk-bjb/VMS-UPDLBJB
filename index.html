@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS (XLSX) for Excel Template Download & Import -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -31,7 +33,6 @@
         }
     </script>
     <style>
-        /* Custom Scrollbar for Spreadsheet Feel */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -57,55 +58,58 @@
             font-weight: 600;
             color: #334155;
         }
-        .tab-active {
-            border-bottom: 3px solid #0F9D58;
-            color: #0F9D58;
-            background-color: #e6f4ea;
-            font-weight: 600;
-        }
         .sidebar-nav-active {
             background-color: #e6f4ea;
             color: #0b8043;
             font-weight: 600;
             border-left: 4px solid #0F9D58;
         }
-        /* Desktop Collapsible Sidebar State */
+        /* Desktop Collapsible Sidebar */
         @media (min-width: 1024px) {
             #left-sidebar.sidebar-collapsed {
                 width: 0 !important;
+                min-width: 0 !important;
                 border-right-width: 0 !important;
                 overflow: hidden !important;
+                opacity: 0;
                 padding: 0 !important;
             }
         }
-        /* Scrollable Searchable Dropdown Container */
+        /* Smooth isolated scrolling for searchable dropdown menus */
         .searchable-dropdown-menu {
             max-height: 240px;
             overflow-y: auto;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
+        }
+        .searchable-dropdown-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+        .searchable-dropdown-menu::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
         }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- Top Header Bar -->
+    <!-- Top Navigation Bar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="w-full px-4 sm:px-6">
             <div class="flex justify-between items-center py-3 gap-3">
-                <!-- Left: Collapsible Sidebar Toggle + Logo & Title -->
+                <!-- Sidebar Toggle + Logo & Title -->
                 <div class="flex items-center space-x-3">
-                    <button onclick="toggleSidebar()" id="btn-toggle-sidebar" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 transition-all" title="Sembunyikan / Tampilkan Menu Samping">
+                    <button type="button" onclick="toggleSidebar()" id="btn-toggle-sidebar" class="p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 transition" title="Buka / Sembunyikan Menu Samping">
                         <i class="fa-solid fa-bars text-base"></i>
                     </button>
-                    <div class="w-10 h-10 rounded-xl bg-[#0070B8] flex items-center justify-center shadow-md shadow-sky-600/20 flex-shrink-0 border border-sky-400/30 relative overflow-hidden">
-                        <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo PLN">
-                            <rect width="64" height="64" rx="10" fill="#FFE600"/>
-                            <path d="M12 24H52V28H12V24Z" fill="#E31E24"/>
-                            <path d="M12 32H52V36H12V32Z" fill="#E31E24"/>
-                            <path d="M12 40H52V44H12V40Z" fill="#E31E24"/>
-                            <path d="M36 10L20 34H31L27 54L44 29H33L36 10Z" fill="#0070B8" stroke="#FFE600" stroke-width="1.5" stroke-linejoin="round"/>
+                    <!-- Logo PLN -->
+                    <div class="w-10 h-10 rounded-xl bg-[#FFD100] border border-[#E5B800] flex items-center justify-center shadow-sm flex-shrink-0 overflow-hidden" title="PT PLN (Persero)">
+                        <svg viewBox="0 0 64 64" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" aria-label="Logo PLN">
+                            <rect width="64" height="64" rx="10" fill="#FFD100"/>
+                            <path d="M12 45 C22 39, 42 39, 52 45" stroke="#E31E24" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                            <path d="M14 50 C24 45, 40 45, 50 50" stroke="#E31E24" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                            <path d="M17 55 C26 51, 38 51, 47 55" stroke="#E31E24" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                            <polygon points="36,8 20,32 31,32 26,48 45,25 33,25" fill="#0070B8" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"/>
                         </svg>
                     </div>
                     <div>
@@ -115,20 +119,20 @@
                                 <i class="fa-solid fa-cloud-check mr-1"></i>Sync Ready
                             </span>
                         </div>
-                        <p class="hidden sm:block text-xs text-slate-500">Visitor Management System — PT PLN (Persero) UPDL Banjarbaru</p>
+                        <p class="text-[11px] sm:text-xs text-slate-500">Visitor Management System — PT PLN (Persero) UPDL Banjarbaru</p>
                     </div>
                 </div>
 
-                <!-- Right: Live Clock & Quick Actions -->
-                <div class="flex items-center justify-end gap-2 sm:gap-3">
-                    <div class="hidden md:block bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 text-right">
+                <!-- Live Clock & Quick Actions -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="hidden sm:block bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 text-right">
                         <div id="live-clock" class="text-sm font-bold text-slate-800 font-mono">00:00:00</div>
                         <div id="live-date" class="text-[11px] text-slate-500">Memuat tanggal...</div>
                     </div>
-                    <button onclick="fetchFromGoogleSheets(true)" id="btn-sync-db" class="p-2.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl border border-slate-200 transition-all" title="Muat Ulang Data dari Google Sheets">
+                    <button type="button" onclick="fetchFromGoogleSheets(true)" id="btn-sync-db" class="p-2.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl border border-slate-200 transition-all" title="Muat Ulang Data dari Google Sheets">
                         <i class="fa-solid fa-rotate text-base"></i>
                     </button>
-                    <button onclick="openSettingsModal()" class="p-2.5 text-slate-600 hover:text-sheets-600 hover:bg-sheets-50 rounded-xl border border-slate-200 transition-all" title="Konfigurasi Webhook Google Sheets">
+                    <button type="button" onclick="openSettingsModal()" class="p-2.5 text-slate-600 hover:text-sheets-600 hover:bg-sheets-50 rounded-xl border border-slate-200 transition-all" title="Konfigurasi Webhook Google Sheets">
                         <i class="fa-solid fa-plug text-base"></i>
                     </button>
                 </div>
@@ -136,117 +140,103 @@
         </div>
     </header>
 
-    <!-- Toast / Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- App Workspace: Left Taskpane Sidebar + Main Content -->
+    <div class="flex-grow flex relative">
 
-    <!-- Mobile Backdrop for Sidebar -->
-    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+        <!-- Mobile Backdrop Overlay -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
-    <!-- Main Workspace Layout: Left Sidebar + Right Content -->
-    <div class="flex flex-grow relative">
-
-        <!-- Left Sidebar Navigation (Collapsible on Desktop & Mobile) -->
-        <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-all duration-200 ease-in-out pt-16 lg:pt-0 shadow-lg lg:shadow-none shrink-0 overflow-hidden">
-            <div class="p-4 space-y-6 overflow-y-auto w-64">
-                <!-- Menu Operasional -->
-                <div>
-                    <div class="flex items-center justify-between px-3 mb-2">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Menu Operasional
-                        </p>
-                        <button onclick="toggleSidebar()" class="text-slate-400 hover:text-slate-700 text-xs p-1 rounded" title="Sembunyikan Sidebar">
-                            <i class="fa-solid fa-angles-left"></i>
-                        </button>
-                    </div>
-                    <nav class="space-y-1" aria-label="Sidebar Navigation">
-                        <button onclick="switchTab('registrasi')" id="tab-registrasi" class="sidebar-item sidebar-nav-active w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-xl transition-all text-left">
-                            <i class="fa-solid fa-user-plus w-5 text-center"></i>
-                            <span>Form Check-In</span>
-                        </button>
-                        <button onclick="switchTab('pengunjung')" id="tab-pengunjung" class="sidebar-item text-slate-600 hover:text-slate-900 hover:bg-slate-100 w-full flex items-center justify-between px-3.5 py-2.5 text-sm rounded-xl transition-all text-left">
-                            <span class="flex items-center gap-3">
-                                <i class="fa-solid fa-table text-sheets-500 w-5 text-center"></i>
-                                <span>Data Pengunjung</span>
-                            </span>
-                            <span id="badge-active-count" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-                        </button>
-                    </nav>
+        <!-- Collapsible Left Taskpane Sidebar -->
+        <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 transition-all duration-200 ease-in-out flex flex-col justify-between shrink-0 shadow-xl lg:shadow-none">
+            <div class="p-4 space-y-1.5 overflow-y-auto">
+                <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-slate-100">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Menu Navigasi</span>
+                    <button type="button" onclick="toggleSidebar()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition" title="Sembunyikan Sidebar">
+                        <i class="fa-solid fa-angles-left text-xs"></i>
+                    </button>
                 </div>
 
-                <!-- Menu Data Master -->
-                <div class="pt-4 border-t border-slate-200">
-                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                        Data Master
-                    </p>
-                    <nav class="space-y-1">
-                        <button onclick="switchTab('master-institusi')" id="tab-master-institusi" class="sidebar-item text-slate-600 hover:text-slate-900 hover:bg-slate-100 w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-xl transition-all text-left">
-                            <i class="fa-solid fa-building text-blue-600 w-5 text-center"></i>
-                            <span>Data Master Institusi</span>
-                        </button>
-                        <button onclick="switchTab('master-tujuan')" id="tab-master-tujuan" class="sidebar-item text-slate-600 hover:text-slate-900 hover:bg-slate-100 w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-xl transition-all text-left">
-                            <i class="fa-solid fa-bullseye text-purple-600 w-5 text-center"></i>
-                            <span>Data Master Tujuan</span>
-                        </button>
-                    </nav>
+                <button type="button" onclick="switchTab('registrasi')" id="tab-registrasi" class="sidebar-item sidebar-nav-active w-full text-left px-3.5 py-2.5 text-sm rounded-xl transition-all flex items-center gap-3">
+                    <i class="fa-solid fa-user-plus w-4 text-center"></i>
+                    <span>Form Check-In</span>
+                </button>
+
+                <button type="button" onclick="switchTab('pengunjung')" id="tab-pengunjung" class="sidebar-item text-slate-600 hover:text-slate-900 hover:bg-slate-100 w-full text-left px-3.5 py-2.5 text-sm rounded-xl transition-all flex items-center justify-between">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-table text-sheets-500 w-4 text-center"></i>
+                        <span>Data Pengunjung</span>
+                    </span>
+                    <span id="badge-active-count" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <div class="pt-3 pb-1 px-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Master Data</span>
                 </div>
+
+                <button type="button" onclick="switchTab('master-institusi')" id="tab-master-institusi" class="sidebar-item text-slate-600 hover:text-slate-900 hover:bg-slate-100 w-full text-left px-3.5 py-2.5 text-sm rounded-xl transition-all flex items-center gap-3">
+                    <i class="fa-solid fa-building text-blue-600 w-4 text-center"></i>
+                    <span>Data Master Institusi</span>
+                </button>
+
+                <button type="button" onclick="switchTab('master-tujuan')" id="tab-master-tujuan" class="sidebar-item text-slate-600 hover:text-slate-900 hover:bg-slate-100 w-full text-left px-3.5 py-2.5 text-sm rounded-xl transition-all flex items-center gap-3">
+                    <i class="fa-solid fa-bullseye text-purple-600 w-4 text-center"></i>
+                    <span>Data Master Tujuan</span>
+                </button>
             </div>
 
-            <!-- Sidebar Bottom Status -->
-            <div class="p-4 border-t border-slate-200 bg-slate-50/70 w-64">
-                <div class="flex items-center gap-2.5 text-xs text-slate-600">
-                    <div class="w-8 h-8 rounded-lg bg-sheets-100 text-sheets-700 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-file-excel"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="font-semibold text-slate-800 truncate">Database Spreadsheet</p>
-                        <p class="text-[11px] text-slate-500 truncate">3 Sheet Terintegrasi</p>
-                    </div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-[11px] text-slate-500 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sheets-500"></span>
+                    <span>PLN UPDL Banjarbaru</span>
                 </div>
             </div>
         </aside>
 
+        <!-- Toast / Notification Container -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
         <!-- Main Content Container -->
         <main class="flex-grow min-w-0 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-            <!-- KPI Summary Cards -->
+            <!-- KPI Summary Cards (4 Cards) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Pengunjung Hari Ini</p>
+                        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Pengunjung Hari Ini</p>
                         <p id="stat-today" class="text-2xl font-bold text-slate-900 mt-1">0</p>
                         <p id="stat-today-sub" class="text-[11px] text-slate-400 mt-0.5">0 registrasi kunjungan</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid fa-users"></i>
                     </div>
                 </div>
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Sedang Berkunjung</p>
+                        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Sedang Berkunjung</p>
                         <p id="stat-active" class="text-2xl font-bold text-amber-600 mt-1">0</p>
                         <p id="stat-active-sub" class="text-[11px] text-slate-400 mt-0.5">0 rombongan aktif</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid fa-id-badge"></i>
                     </div>
                 </div>
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Kendaraan Tamu Aktif</p>
+                        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Kendaraan Tamu Aktif</p>
                         <p id="stat-vehicles" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
-                        <p id="stat-vehicles-sub" class="text-[11px] text-slate-500 mt-0.5">0 Motor • 0 Mobil</p>
+                        <p id="stat-vehicles-sub" class="text-[11px] text-slate-500 font-medium mt-0.5">0 Motor • 0 Mobil</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid fa-car-side"></i>
                     </div>
                 </div>
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Sudah Check-Out</p>
+                        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Sudah Check-Out</p>
                         <p id="stat-completed" class="text-2xl font-bold text-sheets-600 mt-1">0</p>
-                        <p id="stat-completed-sub" class="text-[11px] text-slate-400 mt-0.5">Kunjungan selesai</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Kunjungan selesai</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-sheets-50 text-sheets-600 flex items-center justify-center text-xl shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-sheets-50 text-sheets-600 flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid fa-circle-check"></i>
                     </div>
                 </div>
@@ -256,27 +246,28 @@
             <!-- TAB 1: FORM REGISTRASI / CHECK-IN PENGUNJUNG                          -->
             <!-- ===================================================================== -->
             <section id="view-registrasi" class="view-section">
-                <!-- Banner Konfirmasi Kirim WA Langsung Setelah Check-In -->
-                <div id="checkin-wa-banner" class="hidden mb-5 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+                <!-- Quick WhatsApp Notification Banner (Appears right after Check-In) -->
+                <div id="checkin-wa-banner" class="hidden mb-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
                             <i class="fa-brands fa-whatsapp"></i>
                         </div>
                         <div>
-                            <h4 class="text-sm font-bold text-emerald-950">Check-In Berhasil! Kirim Bukti Kunjungan ke WhatsApp?</h4>
+                            <h3 class="text-sm font-bold text-emerald-900">Check-In Berhasil! Kirim Bukti Kunjungan via WhatsApp?</h3>
                             <p id="checkin-wa-desc" class="text-xs text-emerald-700">Klik tombol di samping untuk membuka WhatsApp dengan pesan otomatis.</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                        <button type="button" onclick="closeWaBanner()" class="px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 rounded-xl transition">
-                            Tutup
-                        </button>
-                        <button type="button" id="btn-banner-send-wa" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <button type="button" id="btn-banner-send-wa" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm">
                             <i class="fa-brands fa-whatsapp text-sm"></i> Kirim WA Sekarang
+                        </button>
+                        <button type="button" onclick="closeWaBanner()" class="p-2 text-emerald-600 hover:bg-emerald-100 rounded-xl text-xs" title="Tutup">
+                            <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
                 </div>
 
+                <!-- Card without overflow-hidden so searchable dropdowns never clip -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm">
                     <div class="bg-gradient-to-r from-sheets-600 to-sheets-500 px-6 py-4 rounded-t-2xl text-white flex justify-between items-center">
                         <div>
@@ -346,7 +337,8 @@
                                         <label class="block text-sm font-semibold text-slate-700 mb-1">
                                             4. Alamat Email <span class="text-slate-400 font-normal">(Opsional)</span>
                                         </label>
-                                        <input type="email" id="input-email" oninput="validateEmailFormat(this.value)" onblur="validateEmailFormat(this.value)" placeholder="Contoh: budi@perusahaan.co.id"
+                                        <input type="email" id="input-email" placeholder="Contoh: budi@perusahaan.co.id"
+                                            oninput="validateEmailFormat(this.value)" onblur="validateEmailFormat(this.value)"
                                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
                                         <p id="email-error-msg" class="hidden text-[11px] text-red-600 mt-1 font-medium">
                                             <i class="fa-solid fa-circle-exclamation mr-1"></i>Format email tidak valid (contoh: nama@domain.com).
@@ -357,12 +349,12 @@
                                             Jumlah Rombongan <span class="text-red-500">*</span>
                                         </label>
                                         <div class="relative">
-                                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
                                                 <i class="fa-solid fa-user-group text-blue-600"></i>
                                             </span>
-                                            <input type="number" id="input-rombongan" min="1" max="500" value="1" required
-                                                class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm font-bold text-slate-800">
-                                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-400 font-medium pointer-events-none">
+                                            <input type="number" id="input-rombongan" required min="1" max="500" value="1"
+                                                class="w-full pl-8 pr-12 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm font-bold text-slate-800">
+                                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 text-xs pointer-events-none">
                                                 Orang
                                             </span>
                                         </div>
@@ -384,13 +376,15 @@
                                             <i class="fa-solid fa-plus"></i> Tambah Institusi Baru
                                         </button>
                                     </div>
-                                    <!-- Searchable Dropdown Wrapper for Institusi -->
+                                    <!-- Searchable Dropdown Component: Institusi -->
                                     <div class="relative" id="dropdown-wrapper-institusi">
                                         <input type="hidden" id="input-institusi" required>
                                         <div class="relative">
-                                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                            </span>
                                             <input type="text" id="search-select-institusi" autocomplete="off"
-                                                placeholder="Ketik untuk mencari atau pilih asal institusi..."
+                                                placeholder="Ketik untuk mencari asal institusi..."
                                                 onfocus="openSearchDropdown('institusi')"
                                                 oninput="filterSearchDropdown('institusi', this.value)"
                                                 class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
@@ -398,8 +392,8 @@
                                                 <i class="fa-solid fa-chevron-down text-xs"></i>
                                             </button>
                                         </div>
-                                        <div id="dropdown-list-institusi" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="searchable-dropdown-menu hidden absolute left-0 right-0 z-50 mt-1 w-full bg-white rounded-xl border border-slate-300 shadow-2xl divide-y divide-slate-100">
-                                            <!-- Options rendered dynamically via JS -->
+                                        <div id="dropdown-list-institusi" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="hidden searchable-dropdown-menu absolute z-50 w-full mt-1.5 bg-white border border-slate-300 rounded-xl shadow-2xl divide-y divide-slate-100">
+                                            <!-- Options populated dynamically -->
                                         </div>
                                     </div>
 
@@ -408,12 +402,13 @@
                                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                                             <div class="sm:col-span-7">
                                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Institusi / Perusahaan <span class="text-red-500">*</span></label>
-                                                <input type="text" id="new-institusi-name" placeholder="Ketik nama institusi/perusahaan baru..."
-                                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sheets-500 outline-none">
+                                                <input type="text" id="new-institusi-name" placeholder="Contoh: PT Telkom Indonesia"
+                                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-sheets-500 outline-none bg-white">
                                             </div>
                                             <div class="sm:col-span-5">
                                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori Institusi <span class="text-red-500">*</span></label>
-                                                <select id="new-institusi-category" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sheets-500 outline-none">
+                                                <select id="new-institusi-category"
+                                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-sheets-500 outline-none bg-white">
                                                     <option value="Perusahaan Swasta">Perusahaan Swasta</option>
                                                     <option value="Instansi Pemerintah">Instansi Pemerintah</option>
                                                     <option value="BUMN / BUMD">BUMN / BUMD</option>
@@ -423,9 +418,12 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="flex justify-end">
-                                            <button type="button" onclick="saveQuickInstitusi()" class="px-4 py-2 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap flex items-center gap-1.5">
-                                                <i class="fa-solid fa-floppy-disk"></i> Simpan Institusi & Pilih
+                                        <div class="flex justify-end gap-2">
+                                            <button type="button" onclick="toggleQuickAdd('institusi')" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition">
+                                                Batal
+                                            </button>
+                                            <button type="button" onclick="saveQuickInstitusi()" class="px-4 py-1.5 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap">
+                                                Simpan ke Master Institusi
                                             </button>
                                         </div>
                                     </div>
@@ -462,7 +460,7 @@
                                         <label class="block text-sm font-semibold text-slate-700 mb-1">
                                             7. Nomor Plat Kendaraan <span id="plat-required-mark" class="text-red-500">*</span>
                                         </label>
-                                        <input type="text" id="input-plat" required placeholder="Contoh: DA 6891 KQ"
+                                        <input type="text" id="input-plat" required placeholder="Contoh: DA 1234 XY"
                                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm uppercase font-mono">
                                         <p id="plat-helper" class="text-[11px] text-slate-400 mt-1">Wajib diisi untuk kendaraan Motor / Mobil.</p>
                                     </div>
@@ -483,13 +481,15 @@
                                             <i class="fa-solid fa-plus"></i> Tambah Tujuan Baru
                                         </button>
                                     </div>
-                                    <!-- Searchable Dropdown Wrapper for Tujuan -->
+                                    <!-- Searchable Dropdown Component: Tujuan Kunjungan (opens upward to prevent bottom clipping) -->
                                     <div class="relative" id="dropdown-wrapper-tujuan">
                                         <input type="hidden" id="input-tujuan" required>
                                         <div class="relative">
-                                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                            </span>
                                             <input type="text" id="search-select-tujuan" autocomplete="off"
-                                                placeholder="Ketik untuk mencari tujuan atau divisi..."
+                                                placeholder="Ketik untuk mencari tujuan kunjungan atau divisi..."
                                                 onfocus="openSearchDropdown('tujuan')"
                                                 oninput="filterSearchDropdown('tujuan', this.value)"
                                                 class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
@@ -497,8 +497,8 @@
                                                 <i class="fa-solid fa-chevron-down text-xs"></i>
                                             </button>
                                         </div>
-                                        <div id="dropdown-list-tujuan" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="searchable-dropdown-menu hidden absolute left-0 right-0 bottom-full mb-1.5 z-50 w-full bg-white rounded-xl border border-slate-300 shadow-2xl divide-y divide-slate-100">
-                                            <!-- Options rendered dynamically via JS -->
+                                        <div id="dropdown-list-tujuan" onwheel="event.stopPropagation()" ontouchmove="event.stopPropagation()" class="hidden searchable-dropdown-menu absolute bottom-full mb-1.5 z-50 w-full bg-white border border-slate-300 rounded-xl shadow-2xl divide-y divide-slate-100">
+                                            <!-- Options populated dynamically -->
                                         </div>
                                     </div>
 
@@ -507,18 +507,21 @@
                                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                                             <div class="sm:col-span-7">
                                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Tujuan Kunjungan <span class="text-red-500">*</span></label>
-                                                <input type="text" id="new-tujuan-name" placeholder="Ketik tujuan kunjungan baru..."
-                                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                                                <input type="text" id="new-tujuan-name" placeholder="Contoh: Rapat Koordinasi Proyek"
+                                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 outline-none bg-white">
                                             </div>
                                             <div class="sm:col-span-5">
                                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Divisi / Bagian Terkait <span class="text-red-500">*</span></label>
-                                                <input type="text" id="new-tujuan-divisi" placeholder="Contoh: Umum / IT / HRD / Diklat"
-                                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                                                <input type="text" id="new-tujuan-divisi" placeholder="Contoh: Umum / IT / HRD"
+                                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 outline-none bg-white">
                                             </div>
                                         </div>
-                                        <div class="flex justify-end">
-                                            <button type="button" onclick="saveQuickTujuan()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap flex items-center gap-1.5">
-                                                <i class="fa-solid fa-floppy-disk"></i> Simpan Tujuan & Pilih
+                                        <div class="flex justify-end gap-2">
+                                            <button type="button" onclick="toggleQuickAdd('tujuan')" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition">
+                                                Batal
+                                            </button>
+                                            <button type="button" onclick="saveQuickTujuan()" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap">
+                                                Simpan ke Master Tujuan
                                             </button>
                                         </div>
                                     </div>
@@ -595,38 +598,34 @@
             <!-- ===================================================================== -->
             <section id="view-pengunjung" class="view-section hidden">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <!-- Spreadsheet Toolbar -->
-                    <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3">
+                    <!-- Toolbar -->
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
                         <div>
                             <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
                                 <span class="w-3 h-3 rounded-sm bg-sheets-500 inline-block"></span>
                                 Data Pengunjung
                             </h2>
-                            <p class="text-xs text-slate-500">Log kunjungan real-time. Klik <strong>"Kirim WA"</strong> untuk mengirim bukti kunjungan ke WhatsApp tamu atau <strong>"Check-Out"</strong> saat selesai.</p>
+                            <p class="text-xs text-slate-500">Log kunjungan real-time. Klik <strong>"Kirim WA"</strong> untuk mengirim pesan otomatis atau <strong>"Check-Out"</strong> saat tamu selesai.</p>
                         </div>
 
-                        <!-- Search, Date Range Filter, Status Filter & Export Controls -->
-                        <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
+                        <!-- Search, Date Period Filter, Status & Export Controls -->
+                        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                             <div class="relative flex-grow sm:flex-grow-0">
                                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                                 <input type="text" id="search-visitor" onkeyup="renderVisitorTable()" placeholder="Cari nama, KTP/SIM, plat..."
                                     class="w-full sm:w-48 pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 outline-none bg-white">
                             </div>
 
-                            <!-- Date Range Filter -->
-                            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-slate-300">
-                                <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">
-                                    <i class="fa-regular fa-calendar text-sheets-600 mr-1"></i>Dari:
-                                </span>
-                                <input type="date" id="filter-date-start" onchange="renderVisitorTable()" title="Tanggal Mulai"
-                                    class="text-xs text-slate-700 outline-none bg-transparent py-0.5">
-                                <span class="text-slate-300">|</span>
-                                <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">Sampai:</span>
-                                <input type="date" id="filter-date-end" onchange="renderVisitorTable()" title="Tanggal Akhir"
-                                    class="text-xs text-slate-700 outline-none bg-transparent py-0.5">
-                                <button type="button" id="btn-clear-date" onclick="clearDateFilter()" title="Reset Filter Tanggal"
-                                    class="hidden ml-1 text-slate-400 hover:text-red-500 transition px-1">
-                                    <i class="fa-solid fa-xmark text-xs"></i>
+                            <!-- Filter Periode Tanggal -->
+                            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
+                                <i class="fa-regular fa-calendar text-slate-400"></i>
+                                <input type="date" id="filter-date-start" onchange="renderVisitorTable()" title="Dari Tanggal"
+                                    class="outline-none text-slate-700 bg-transparent text-xs">
+                                <span class="text-slate-400">s/d</span>
+                                <input type="date" id="filter-date-end" onchange="renderVisitorTable()" title="Sampai Tanggal"
+                                    class="outline-none text-slate-700 bg-transparent text-xs">
+                                <button type="button" id="btn-clear-date" onclick="clearDateFilter()" class="hidden text-slate-400 hover:text-red-500 ml-1" title="Reset Filter Tanggal">
+                                    <i class="fa-solid fa-circle-xmark"></i>
                                 </button>
                             </div>
 
@@ -635,13 +634,14 @@
                                 <option value="ACTIVE">Sedang Berkunjung</option>
                                 <option value="COMPLETED">Sudah Selesai</option>
                             </select>
-                            <button onclick="exportToCSV()" class="px-3.5 py-2 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
+
+                            <button type="button" onclick="exportToCSV()" class="px-3.5 py-2 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
                                 <i class="fa-solid fa-file-csv"></i> Export CSV
                             </button>
                         </div>
                     </div>
 
-                    <!-- Google Sheets Style Table Wrapper -->
+                    <!-- Table Wrapper -->
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -670,45 +670,64 @@
                     <div id="empty-visitor-state" class="hidden py-12 text-center">
                         <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-2"></i>
                         <p class="text-sm font-medium text-slate-600">Tidak ada data pengunjung yang ditemukan.</p>
-                        <p class="text-xs text-slate-400">Silakan tambah pengunjung baru melalui tab Form Check-In.</p>
+                        <p class="text-xs text-slate-400">Silakan ubah filter pencarian/tanggal atau tambah pengunjung baru melalui Form Check-In.</p>
                     </div>
                 </div>
             </section>
 
             <!-- ===================================================================== -->
-            <!-- TAB 3: DATA MASTER INSTITUSI PENGUNJUNG                               -->
+            <!-- TAB 3: DATA MASTER INSTITUSI                                          -->
             <!-- ===================================================================== -->
             <section id="view-master-institusi" class="view-section hidden">
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- Form Input Master Institusi -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
-                        <h3 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-                            <i class="fa-solid fa-building-circle-arrow-right text-blue-600"></i>
-                            Input Master Institusi
-                        </h3>
-                        <p class="text-xs text-slate-500 mb-4">Kelola daftar asal institusi / perusahaan yang tampil pada Form Check-In.</p>
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit space-y-5">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
+                                <i class="fa-solid fa-building-circle-arrow-right text-blue-600"></i>
+                                Input Master Institusi
+                            </h3>
+                            <p class="text-xs text-slate-500 mb-4">Kelola daftar asal institusi / perusahaan yang tampil pada Form Check-In.</p>
 
-                        <form onsubmit="handleMasterAddInstitusi(event)" class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Institusi / Perusahaan <span class="text-red-500">*</span></label>
-                                <input type="text" id="master-institusi-nama" required placeholder="Contoh: PT PLN Nusantara Power"
-                                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <form onsubmit="handleMasterAddInstitusi(event)" class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Institusi / Perusahaan <span class="text-red-500">*</span></label>
+                                    <input type="text" id="master-institusi-nama" required placeholder="Contoh: PT PLN Nusantara Power"
+                                        class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Institusi <span class="text-red-500">*</span></label>
+                                    <select id="master-institusi-kategori" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                        <option value="Perusahaan Swasta">Perusahaan Swasta</option>
+                                        <option value="Instansi Pemerintah">Instansi Pemerintah</option>
+                                        <option value="BUMN / BUMD">BUMN / BUMD</option>
+                                        <option value="Akademisi / Universitas">Akademisi / Universitas</option>
+                                        <option value="Vendor / Mitra">Vendor / Mitra</option>
+                                        <option value="Umum / Pribadi">Umum / Pribadi</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Simpan Master Institusi
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Import Excel Master Institusi -->
+                        <div class="pt-4 border-t border-slate-200">
+                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-excel text-sheets-600"></i> Import Data dari Excel
+                            </h4>
+                            <p class="text-[11px] text-slate-500 mb-3">Unggah file Excel (<code>.xlsx</code> / <code>.xls</code>) sesuai format template.</p>
+                            <div class="space-y-2">
+                                <button type="button" onclick="downloadExcelTemplate('institusi')" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-download text-blue-600"></i> Download Format Excel (.xlsx)
+                                </button>
+                                <label class="w-full py-2.5 px-3 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-file-import"></i> Import File Excel Institusi
+                                    <input type="file" id="import-excel-institusi" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event, 'institusi')" class="hidden">
+                                </label>
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Institusi <span class="text-red-500">*</span></label>
-                                <select id="master-institusi-kategori" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                                    <option value="Perusahaan Swasta">Perusahaan Swasta</option>
-                                    <option value="Instansi Pemerintah">Instansi Pemerintah</option>
-                                    <option value="BUMN / BUMD">BUMN / BUMD</option>
-                                    <option value="Akademisi / Universitas">Akademisi / Universitas</option>
-                                    <option value="Vendor / Mitra">Vendor / Mitra</option>
-                                    <option value="Umum / Pribadi">Umum / Pribadi</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i> Simpan Master Institusi
-                            </button>
-                        </form>
+                        </div>
                     </div>
 
                     <!-- Tabel Data Master Institusi -->
@@ -748,28 +767,47 @@
             <section id="view-master-tujuan" class="view-section hidden">
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- Form Input Master Tujuan -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
-                        <h3 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-                            <i class="fa-solid fa-bullseye text-purple-600"></i>
-                            Input Master Tujuan
-                        </h3>
-                        <p class="text-xs text-slate-500 mb-4">Kelola daftar tujuan kunjungan dan divisi terkait pada Form Check-In.</p>
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit space-y-5">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye text-purple-600"></i>
+                                Input Master Tujuan
+                            </h3>
+                            <p class="text-xs text-slate-500 mb-4">Kelola daftar tujuan kunjungan dan divisi terkait pada Form Check-In.</p>
 
-                        <form onsubmit="handleMasterAddTujuan(event)" class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tujuan Kunjungan <span class="text-red-500">*</span></label>
-                                <input type="text" id="master-tujuan-nama" required placeholder="Contoh: Rapat Koordinasi Diklat"
-                                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none">
+                            <form onsubmit="handleMasterAddTujuan(event)" class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tujuan Kunjungan <span class="text-red-500">*</span></label>
+                                    <input type="text" id="master-tujuan-nama" required placeholder="Contoh: Rapat Koordinasi Diklat"
+                                        class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Divisi / Bagian Terkait <span class="text-red-500">*</span></label>
+                                    <input type="text" id="master-tujuan-divisi" required placeholder="Contoh: Akademik / Umum / K3L"
+                                        class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Simpan Master Tujuan
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Import Excel Master Tujuan -->
+                        <div class="pt-4 border-t border-slate-200">
+                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-excel text-sheets-600"></i> Import Data dari Excel
+                            </h4>
+                            <p class="text-[11px] text-slate-500 mb-3">Unggah file Excel (<code>.xlsx</code> / <code>.xls</code>) sesuai format template.</p>
+                            <div class="space-y-2">
+                                <button type="button" onclick="downloadExcelTemplate('tujuan')" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-download text-purple-600"></i> Download Format Excel (.xlsx)
+                                </button>
+                                <label class="w-full py-2.5 px-3 bg-sheets-600 hover:bg-sheets-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-file-import"></i> Import File Excel Tujuan
+                                    <input type="file" id="import-excel-tujuan" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event, 'tujuan')" class="hidden">
+                                </label>
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Divisi / Bagian Terkait <span class="text-red-500">*</span></label>
-                                <input type="text" id="master-tujuan-divisi" required placeholder="Contoh: Akademik / Umum / K3L"
-                                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none">
-                            </div>
-                            <button type="submit" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i> Simpan Master Tujuan
-                            </button>
-                        </form>
+                        </div>
                     </div>
 
                     <!-- Tabel Data Master Tujuan -->
@@ -1041,10 +1079,8 @@
             if (!sidebar) return;
 
             if (window.innerWidth >= 1024) {
-                // Desktop: Collapse / Expand sidebar width
                 sidebar.classList.toggle('sidebar-collapsed');
             } else {
-                // Mobile: Slide-over drawer
                 const isClosed = sidebar.classList.contains('-translate-x-full');
                 if (isClosed) {
                     sidebar.classList.remove('-translate-x-full');
@@ -1635,6 +1671,136 @@
             refreshUI();
             syncToGoogleSheets('DELETE_TUJUAN', target);
             showToast(`Tujuan "${target.nama}" dihapus dari Master Tujuan.`, 'info');
+        }
+
+        // --- EXCEL TEMPLATE DOWNLOAD & BULK IMPORT ---
+        function downloadExcelTemplate(type) {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum siap. Pastikan koneksi internet aktif.', 'error');
+                return;
+            }
+            const wb = XLSX.utils.book_new();
+            if (type === 'institusi') {
+                const wsData = [
+                    ['Nama Institusi', 'Kategori'],
+                    ['PT PLN Nusantara Power', 'BUMN / BUMD'],
+                    ['Dinas Pendidikan Provinsi Kalsel', 'Instansi Pemerintah'],
+                    ['CV Borneo Jaya Mandiri', 'Vendor / Mitra']
+                ];
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                ws['!cols'] = [{ wch: 40 }, { wch: 25 }];
+                XLSX.utils.book_append_sheet(wb, ws, 'Template_Institusi');
+                XLSX.writeFile(wb, 'Format_Import_Master_Institusi_VMS.xlsx');
+                showToast('Template Excel Master Institusi berhasil diunduh!', 'success');
+            } else if (type === 'tujuan') {
+                const wsData = [
+                    ['Tujuan Kunjungan', 'Divisi Terkait'],
+                    ['Rapat Koordinasi Diklat', 'Akademik'],
+                    ['Kunjungan Kerja / Studi Banding', 'Manajemen / Umum'],
+                    ['Inspeksi K3 dan Lingkungan', 'K3L']
+                ];
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                ws['!cols'] = [{ wch: 40 }, { wch: 25 }];
+                XLSX.utils.book_append_sheet(wb, ws, 'Template_Tujuan');
+                XLSX.writeFile(wb, 'Format_Import_Master_Tujuan_VMS.xlsx');
+                showToast('Template Excel Master Tujuan berhasil diunduh!', 'success');
+            }
+        }
+
+        function handleExcelImport(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum siap. Pastikan koneksi internet aktif.', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                    if (rows.length <= 1) {
+                        showToast('File Excel kosong atau hanya berisi baris judul.', 'error');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    let addedCount = 0;
+                    let skippedCount = 0;
+                    const newlyAddedItems = [];
+
+                    if (type === 'institusi') {
+                        for (let i = 1; i < rows.length; i++) {
+                            const nama = String(rows[i][0] || '').trim();
+                            const kategori = String(rows[i][1] || '').trim() || 'Umum / Pribadi';
+                            if (!nama) continue;
+
+                            const isDup = institutions.some(item => item.nama.toLowerCase() === nama.toLowerCase());
+                            if (!isDup) {
+                                const newItem = {
+                                    id: 'INST-' + Date.now() + '-' + i,
+                                    nama: nama,
+                                    kategori: kategori
+                                };
+                                institutions.unshift(newItem);
+                                newlyAddedItems.push(newItem);
+                                addedCount++;
+                            } else {
+                                skippedCount++;
+                            }
+                        }
+
+                        if (addedCount > 0) {
+                            saveToStorage();
+                            refreshUI();
+                            syncToGoogleSheets('IMPORT_INSTITUSI', newlyAddedItems);
+                        }
+                        showToast(`Import selesai: ${addedCount} institusi baru ditambahkan${skippedCount > 0 ? `, ${skippedCount} duplikat dilewati` : ''}.`, addedCount > 0 ? 'success' : 'info');
+                    } else if (type === 'tujuan') {
+                        for (let i = 1; i < rows.length; i++) {
+                            const nama = String(rows[i][0] || '').trim();
+                            const divisi = String(rows[i][1] || '').trim() || 'Umum';
+                            if (!nama) continue;
+
+                            const isDup = purposes.some(item =>
+                                item.nama.toLowerCase() === nama.toLowerCase() &&
+                                (item.divisi || 'Umum').toLowerCase() === divisi.toLowerCase()
+                            );
+                            if (!isDup) {
+                                const newItem = {
+                                    id: 'TUJ-' + Date.now() + '-' + i,
+                                    nama: nama,
+                                    divisi: divisi
+                                };
+                                purposes.unshift(newItem);
+                                newlyAddedItems.push(newItem);
+                                addedCount++;
+                            } else {
+                                skippedCount++;
+                            }
+                        }
+
+                        if (addedCount > 0) {
+                            saveToStorage();
+                            refreshUI();
+                            syncToGoogleSheets('IMPORT_TUJUAN', newlyAddedItems);
+                        }
+                        showToast(`Import selesai: ${addedCount} tujuan baru ditambahkan${skippedCount > 0 ? `, ${skippedCount} duplikat dilewati` : ''}.`, addedCount > 0 ? 'success' : 'info');
+                    }
+                } catch (err) {
+                    console.error('Error membaca file Excel:', err);
+                    showToast('Gagal membaca file Excel. Pastikan menggunakan format .xlsx / .xls yang valid.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function renderMasterTables() {
