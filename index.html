@@ -728,7 +728,7 @@
             return [
                 {
                     id: 'VMS-' + Date.now(),
-                    nama: 'Ahmad Fauzi',
+                    nama: 'AHMAD FAUZI',
                     jenisIdentitas: 'KTP',
                     identitas: '6371011205920004',
                     kontak: '081251234567',
@@ -779,6 +779,28 @@
             }
         });
 
+        function deduplicateMasterLists() {
+            const seenInst = new Set();
+            institutions = institutions.filter(item => {
+                const key = String(item.nama || '').trim().toLowerCase();
+                if (!key || seenInst.has(key)) return false;
+                seenInst.add(key);
+                return true;
+            });
+
+            const seenPurp = new Set();
+            purposes = purposes.filter(item => {
+                const namaClean = String(item.nama || '').replace(/\s*—\s*\(Divisi:.*\)$/i, '').trim();
+                item.nama = namaClean;
+                const divisiClean = String(item.divisi || 'Umum').trim();
+                item.divisi = divisiClean;
+                const key = `${namaClean.toLowerCase()}||${divisiClean.toLowerCase()}`;
+                if (!namaClean || seenPurp.has(key)) return false;
+                seenPurp.add(key);
+                return true;
+            });
+        }
+
         function loadAllData() {
             try {
                 const rawVis = localStorage.getItem(STORAGE_KEYS.VISITORS);
@@ -789,6 +811,7 @@
 
                 const rawPurp = localStorage.getItem(STORAGE_KEYS.PURPOSES);
                 purposes = rawPurp ? JSON.parse(rawPurp) : [...defaultPurposes];
+                deduplicateMasterLists();
             } catch (e) {
                 visitors = getInitialVisitors();
                 institutions = [...defaultInstitutions];
@@ -798,6 +821,7 @@
 
         function saveToStorage() {
             try {
+                deduplicateMasterLists();
                 localStorage.setItem(STORAGE_KEYS.VISITORS, JSON.stringify(visitors));
                 localStorage.setItem(STORAGE_KEYS.INSTITUTIONS, JSON.stringify(institutions));
                 localStorage.setItem(STORAGE_KEYS.PURPOSES, JSON.stringify(purposes));
@@ -1274,6 +1298,7 @@
             saveToStorage();
             refreshUI();
 
+            // Hanya mengirim CHECK_IN (tidak pernah menambah ke Master Tujuan / Master Institusi)
             syncToGoogleSheets('CHECK_IN', newVisitor);
 
             // Reset form
@@ -1395,53 +1420,6 @@
             document.getElementById('photo-status').className = 'text-[11px] font-semibold text-amber-600';
             const photoBox = document.getElementById('photo-box-container');
             if (photoBox) photoBox.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
-        }
-
-        function handleFileUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.getElementById('photo-canvas');
-                    const maxDim = 500;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
-                    else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-
-                    capturedPhotoData = canvas.toDataURL('image/jpeg', 0.75);
-                    const preview = document.getElementById('photo-preview');
-                    preview.src = capturedPhotoData;
-                    preview.classList.remove('hidden');
-                    document.getElementById('webcam-video').classList.add('hidden');
-                    document.getElementById('camera-placeholder').classList.add('hidden');
-                    document.getElementById('photo-status').textContent = 'Foto diunggah ✓';
-                    document.getElementById('photo-status').className = 'text-[11px] font-bold text-sheets-600';
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function resetPhotoPreview() {
-            capturedPhotoData = '';
-            if (webcamStream) {
-                webcamStream.getTracks().forEach(t => t.stop());
-                webcamStream = null;
-            }
-            document.getElementById('webcam-video').classList.add('hidden');
-            document.getElementById('photo-preview').classList.add('hidden');
-            document.getElementById('camera-placeholder').classList.remove('hidden');
-            document.getElementById('btn-capture-cam').disabled = true;
-            document.getElementById('photo-status').textContent = 'Belum ada foto';
-            document.getElementById('photo-status').className = 'text-[11px] font-medium text-slate-500';
         }
 
         // --- 6. VISITOR TABLE, DATE FILTER & CHECK-OUT ---
