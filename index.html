@@ -234,7 +234,12 @@
                                         4. Alamat Email <span class="text-slate-400 font-normal">(Opsional)</span>
                                     </label>
                                     <input type="email" id="input-email" placeholder="Contoh: budi@perusahaan.co.id"
+                                        pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"
+                                        oninput="validateEmailField(this)"
                                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition text-sm">
+                                    <p id="email-error-msg" class="hidden text-[11px] text-red-600 mt-1 font-medium">
+                                        <i class="fa-solid fa-circle-exclamation mr-1"></i>Format alamat email tidak valid (contoh: nama@domain.com).
+                                    </p>
                                 </div>
                             </div>
 
@@ -828,6 +833,10 @@
                 showToast('Masukkan nama institusi terlebih dahulu!', 'error');
                 return;
             }
+            // Pastikan daftar bawaan tetap terjaga jika state kosong
+            if (!Array.isArray(institutions) || institutions.length === 0) {
+                institutions = [...defaultInstitutions];
+            }
             // Check duplicate
             const exists = institutions.find(i => i.nama.toLowerCase() === nama.toLowerCase());
             if (!exists) {
@@ -836,9 +845,10 @@
                     nama: nama,
                     kategori: kategori
                 };
-                institutions.unshift(newInst);
+                institutions = [newInst, ...institutions];
                 saveToStorage();
                 populateDropdowns();
+                syncToGoogleSheets('SEED_MASTER', { institutions, purposes });
                 syncToGoogleSheets('ADD_INSTITUSI', newInst);
             }
             document.getElementById('input-institusi').value = exists ? exists.nama : nama;
@@ -858,6 +868,10 @@
                 showToast('Masukkan tujuan kunjungan terlebih dahulu!', 'error');
                 return;
             }
+            // Pastikan daftar tujuan bawaan tetap terjaga (tidak hilang)
+            if (!Array.isArray(purposes) || purposes.length === 0) {
+                purposes = [...defaultPurposes];
+            }
             const exists = purposes.find(p => p.nama.toLowerCase() === nama.toLowerCase());
             if (!exists) {
                 const newPurp = {
@@ -865,9 +879,10 @@
                     nama: nama,
                     divisi: divisi
                 };
-                purposes.unshift(newPurp);
+                purposes = [newPurp, ...purposes];
                 saveToStorage();
                 populateDropdowns();
+                syncToGoogleSheets('SEED_MASTER', { institutions, purposes });
                 syncToGoogleSheets('ADD_TUJUAN', newPurp);
             }
             document.getElementById('input-tujuan').value = exists ? exists.nama : nama;
@@ -877,6 +892,34 @@
             showToast(`Tujuan "${nama}" (Divisi: ${divisi}) ditambahkan & dipilih!`, 'success');
         }
 
+        function isValidEmailFormat(email) {
+            if (!email) return true; // Opsional jika kosong
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            return emailRegex.test(email);
+        }
+
+        function validateEmailField(inputEl) {
+            const val = inputEl.value.trim();
+            const errMsg = document.getElementById('email-error-msg');
+            if (!val) {
+                inputEl.setCustomValidity('');
+                inputEl.classList.remove('border-red-500', 'focus:ring-red-500');
+                if (errMsg) errMsg.classList.add('hidden');
+                return true;
+            }
+            if (!isValidEmailFormat(val)) {
+                inputEl.setCustomValidity('Format alamat email tidak valid');
+                inputEl.classList.add('border-red-500', 'focus:ring-red-500');
+                if (errMsg) errMsg.classList.remove('hidden');
+                return false;
+            } else {
+                inputEl.setCustomValidity('');
+                inputEl.classList.remove('border-red-500', 'focus:ring-red-500');
+                if (errMsg) errMsg.classList.add('hidden');
+                return true;
+            }
+        }
+
         function handleVisitorSubmit(e) {
             e.preventDefault();
 
@@ -884,7 +927,14 @@
             const jenisIdentitas = document.getElementById('input-jenis-identitas').value;
             const identitas = document.getElementById('input-identitas').value.trim();
             const kontak = document.getElementById('input-kontak').value.trim();
-            const email = document.getElementById('input-email').value.trim() || '-';
+            const emailInputEl = document.getElementById('input-email');
+            const emailRaw = emailInputEl.value.trim();
+            if (emailRaw && !validateEmailField(emailInputEl)) {
+                emailInputEl.focus();
+                showToast('Format alamat email tidak valid! Periksa kembali atau kosongkan jika tidak ada.', 'error');
+                return;
+            }
+            const email = emailRaw || '-';
             const institusi = document.getElementById('input-institusi').value;
             const kendaraan = document.querySelector('input[name="kendaraan"]:checked').value;
             const platRaw = document.getElementById('input-plat').value.trim().toUpperCase();
@@ -1358,16 +1408,27 @@
                 const result = await response.json();
 
                 if (result && result.status === 'success') {
-                    // Jika Master Institusi di Spreadsheet masih kosong, kirimkan daftar bawaan web ke Spreadsheet
+                    // Gabungkan (merge) data dari Google Sheets dengan data bawaan/lokal agar tidak ada pilihan yang hilang
                     if (Array.isArray(result.institutions) && result.institutions.length > 0) {
-                        institutions = result.institutions;
+                        const existingNames = new Set(result.institutions.map(i => i.nama.toLowerCase()));
+                        const missingDefaults = defaultInstitutions.filter(d => !existingNames.has(d.nama.toLowerCase()));
+                        institutions = [...result.institutions, ...missingDefaults];
+                        if (missingDefaults.length > 0) {
+                            syncToGoogleSheets('SEED_MASTER', { institutions: missingDefaults, purposes: [] });
+                        }
                     } else if (institutions.length > 0) {
                         syncToGoogleSheets('SEED_MASTER', { institutions, purposes });
                     }
 
-                    // Jika Master Tujuan di Spreadsheet sudah terisi, gunakan data dari Spreadsheet
                     if (Array.isArray(result.purposes) && result.purposes.length > 0) {
-                        purposes = result.purposes;
+                        const existingPurpNames = new Set(result.purposes.map(p => p.nama.toLowerCase()));
+                        const missingPurpDefaults = defaultPurposes.filter(d => !existingPurpNames.has(d.nama.toLowerCase()));
+                        purposes = [...result.purposes, ...missingPurpDefaults];
+                        if (missingPurpDefaults.length > 0) {
+                            syncToGoogleSheets('SEED_MASTER', { institutions: [], purposes: missingPurpDefaults });
+                        }
+                    } else if (purposes.length > 0) {
+                        syncToGoogleSheets('SEED_MASTER', { institutions: [], purposes });
                     }
 
                     // Sinkronkan riwayat pengunjung jika tersedia di Spreadsheet
