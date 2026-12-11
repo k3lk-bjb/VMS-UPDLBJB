@@ -2679,17 +2679,34 @@ Terima kasih atas kunjungan Anda.`;
             const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
             if (!webhookUrl) return;
 
+            const bodyPayload = JSON.stringify({
+                action,
+                timestamp: new Date().toISOString(),
+                data: payloadData
+            });
+
             try {
+                // Kirim via POST (untuk payload besar seperti foto)
                 await fetch(webhookUrl, {
                     method: 'POST',
                     mode: 'no-cors',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action,
-                        timestamp: new Date().toISOString(),
-                        data: payloadData
-                    })
+                    body: bodyPayload
                 });
+
+                // Untuk aksi Master Data & Check-Out (payload ringkas), kirim juga via GET query fallback
+                // agar tetap masuk ke Spreadsheet meskipun browser mengubah POST 302 redirect menjadi GET
+                if (action !== 'CHECK_IN' && action !== 'SEED_MASTER' && bodyPayload.length < 3500) {
+                    const separator = webhookUrl.includes('?') ? '&' : '?';
+                    const fallbackUrl = `${webhookUrl}${separator}action=${encodeURIComponent(action)}&payload=${encodeURIComponent(bodyPayload)}&t=${Date.now()}`;
+                    await fetch(fallbackUrl, {
+                        method: 'GET',
+                        mode: 'no-cors',
+                        redirect: 'follow'
+                    });
+                }
+
                 setDbStatusBadge(true);
             } catch (err) {
                 console.warn('Gagal mengirim data ke Google Sheets Webhook:', err);
