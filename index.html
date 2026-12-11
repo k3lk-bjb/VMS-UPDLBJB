@@ -2624,19 +2624,19 @@ Terima kasih atas kunjungan Anda.`;
 
                     if (Array.isArray(result.institutions) && result.institutions.length > 0) {
                         institutions = result.institutions;
-                    } else {
+                    } else if (institutions.length > 0) {
                         needsSeed = true;
                     }
 
                     if (Array.isArray(result.purposes) && result.purposes.length > 0) {
                         purposes = result.purposes;
-                    } else {
+                    } else if (purposes.length > 0) {
                         needsSeed = true;
                     }
 
                     if (Array.isArray(result.users) && result.users.length > 0) {
                         users = result.users;
-                    } else {
+                    } else if (users.length > 0) {
                         needsSeed = true;
                     }
 
@@ -2654,7 +2654,7 @@ Terima kasih atas kunjungan Anda.`;
                     }
 
                     if (activeUser) {
-                        activeUser = users.find(u => u.username.toLowerCase() === activeUser.username.toLowerCase()) || null;
+                        activeUser = users.find(u => u.username.toLowerCase() === activeUser.username.toLowerCase()) || activeUser;
                     }
 
                     saveToStorage();
@@ -2686,26 +2686,18 @@ Terima kasih atas kunjungan Anda.`;
             });
 
             try {
-                // Kirim via POST (untuk payload besar seperti foto)
+                // Gunakan URLSearchParams (application/x-www-form-urlencoded) via POST:
+                // Didukung native oleh Google Apps Script (e.parameter.payload) tanpa batas panjang URL & tanpa CORS preflight
+                const formBody = new URLSearchParams();
+                formBody.append('action', action);
+                formBody.append('payload', bodyPayload);
+
                 await fetch(webhookUrl, {
                     method: 'POST',
                     mode: 'no-cors',
                     redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: bodyPayload
+                    body: formBody
                 });
-
-                // Untuk aksi Master Data & Check-Out (payload ringkas), kirim juga via GET query fallback
-                // agar tetap masuk ke Spreadsheet meskipun browser mengubah POST 302 redirect menjadi GET
-                if (action !== 'CHECK_IN' && action !== 'SEED_MASTER' && bodyPayload.length < 3500) {
-                    const separator = webhookUrl.includes('?') ? '&' : '?';
-                    const fallbackUrl = `${webhookUrl}${separator}action=${encodeURIComponent(action)}&payload=${encodeURIComponent(bodyPayload)}&t=${Date.now()}`;
-                    await fetch(fallbackUrl, {
-                        method: 'GET',
-                        mode: 'no-cors',
-                        redirect: 'follow'
-                    });
-                }
 
                 setDbStatusBadge(true);
             } catch (err) {
