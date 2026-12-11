@@ -106,6 +106,82 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-sheets-100 selection:text-sheets-800">
 
     <!-- ===================================================================== -->
+    <!-- LAMAN LOGIN UTAMA (AUTH GATEWAY)                                      -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-sheets-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+            <!-- Header Laman Login -->
+            <div class="px-6 pt-8 pb-6 bg-gradient-to-r from-sheets-700 to-sheets-600 text-white text-center relative">
+                <button type="button" onclick="openSettingsModal()" class="absolute top-4 right-4 p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition" title="Konfigurasi Webhook Google Sheets">
+                    <i class="fa-solid fa-plug text-xs"></i>
+                </button>
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white p-2 shadow-md flex items-center justify-center">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/20/Logo_PLN.svg"
+                         onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Logo_PLN.svg/120px-Logo_PLN.svg.png';"
+                         alt="Logo PLN"
+                         class="w-full h-full object-contain">
+                </div>
+                <h1 class="text-xl font-extrabold tracking-tight">VMS UPDL Banjarbaru</h1>
+                <p class="text-xs text-sheets-50 mt-1">Visitor Management System — PT PLN (Persero)</p>
+                <div class="mt-3">
+                    <span id="login-db-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-white">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Mode Lokal
+                    </span>
+                </div>
+            </div>
+
+            <!-- Form Login -->
+            <form onsubmit="handleMainLogin(event)" class="p-6 sm:p-8 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Username / Data User <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user text-xs"></i>
+                        </span>
+                        <input type="text" id="auth-username" required autocomplete="username" placeholder="Masukkan username Anda..."
+                            class="w-full pl-9 pr-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Password <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                        </span>
+                        <input type="password" id="auth-password" required autocomplete="current-password" placeholder="Masukkan password..."
+                            class="w-full pl-9 pr-10 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-sheets-500 focus:border-sheets-500 outline-none transition font-mono">
+                        <button type="button" onclick="toggleAuthPasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700" title="Lihat / Sembunyikan Password">
+                            <i id="icon-auth-pwd" class="fa-regular fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="auth-error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+                    <span id="auth-error-text">Username atau password salah.</span>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 bg-sheets-600 hover:bg-sheets-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-sheets-600/20 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
+                </button>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Sinkronisasi Akun Master User</span>
+                    <button type="button" onclick="fetchFromGoogleSheets(true)" class="text-blue-600 hover:underline font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-rotate"></i> Muat Ulang DB
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN APPLICATION CONTAINER (TAMPIL SETELAH LOGIN BERHASIL)            -->
+    <!-- ===================================================================== -->
+    <div id="main-app-wrapper" class="hidden min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
     <!-- TOP HEADER BAR                                                        -->
     <!-- ===================================================================== -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
@@ -135,12 +211,15 @@
 
                 <!-- Live Clock & Quick Actions -->
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Active User Session Pill -->
-                    <button type="button" onclick="openLoginModal()" id="btn-current-user" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 transition" title="Ganti Akun / Login User">
-                        <i class="fa-solid fa-user-shield text-sheets-600"></i>
-                        <span id="header-active-username">admin</span>
-                        <i class="fa-solid fa-right-left text-[10px] text-slate-400"></i>
-                    </button>
+                    <!-- Active User Session & Logout -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 pl-3 pr-1.5 py-1 rounded-xl border border-slate-200">
+                        <i class="fa-solid fa-user-shield text-sheets-600 text-xs"></i>
+                        <span id="header-active-username" class="text-xs font-bold text-slate-700 pr-1">-</span>
+                        <button type="button" onclick="handleLogout()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold transition flex items-center gap-1" title="Keluar / Logout">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span class="hidden sm:inline">Logout</span>
+                        </button>
+                    </div>
                     <div class="hidden md:block bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 text-right">
                         <div id="live-clock" class="text-sm font-bold text-slate-800 font-mono">00:00:00</div>
                         <div id="live-date" class="text-[11px] text-slate-500">Memuat tanggal...</div>
@@ -909,6 +988,8 @@
         </main>
     </div>
 
+    </div><!-- END MAIN APPLICATION CONTAINER -->
+
     <!-- ===================================================================== -->
     <!-- TOAST NOTIFICATION                                                    -->
     <!-- ===================================================================== -->
@@ -1020,24 +1101,34 @@
             WEBHOOK: 'vms_google_webhook_url'
         };
 
+        const MENU_TAB_MAP = {
+            'Form Check-In': { tabId: 'tab-registrasi', viewName: 'registrasi' },
+            'Data Pengunjung': { tabId: 'tab-pengunjung', viewName: 'pengunjung' },
+            'Data Master Institusi': { tabId: 'tab-master-institusi', viewName: 'master-institusi' },
+            'Data Master Tujuan': { tabId: 'tab-master-tujuan', viewName: 'master-tujuan' },
+            'Data Master User': { tabId: 'tab-master-user', viewName: 'master-user' }
+        };
+
         const defaultInstitutions = [
             { id: 'INST-1', nama: 'PT PLN (Persero) Kantor Pusat', kategori: 'Internal PLN Group' },
             { id: 'INST-2', nama: 'PT PLN (Persero) UIW Kalselteng', kategori: 'Internal PLN Group' },
-            { id: 'INST-3', nama: 'PT PLN Nusantara Power', kategori: 'Internal PLN Group' },
-            { id: 'INST-4', nama: 'PT Indonesia Comnets Plus (PLN Icon Plus)', kategori: 'Internal PLN Group' },
-            { id: 'INST-5', nama: 'PT Haleyora Power', kategori: 'Vendor / Mitra Kerja' },
-            { id: 'INST-6', nama: 'Dinas ESDM Provinsi Kalimantan Selatan', kategori: 'Instansi Pemerintah' },
-            { id: 'INST-7', nama: 'Universitas Lambung Mangkurat (ULM)', kategori: 'Akademisi / Mahasiswa' },
-            { id: 'INST-8', nama: 'Tamu Umum / Pribadi', kategori: 'Umum / Pribadi' }
+            { id: 'INST-3', nama: 'PT PLN (Persero) UP3 Banjarmasin', kategori: 'Internal PLN Group' },
+            { id: 'INST-4', nama: 'PT PLN Nusantara Power', kategori: 'Internal PLN Group' },
+            { id: 'INST-5', nama: 'PT Indonesia Comnets Plus (PLN Icon Plus)', kategori: 'Internal PLN Group' },
+            { id: 'INST-6', nama: 'PT Haleyora Power', kategori: 'Vendor / Mitra Kerja' },
+            { id: 'INST-7', nama: 'Dinas ESDM Provinsi Kalimantan Selatan', kategori: 'Instansi Pemerintah' },
+            { id: 'INST-8', nama: 'Universitas Lambung Mangkurat (ULM)', kategori: 'Akademisi / Mahasiswa' },
+            { id: 'INST-9', nama: 'Politeknik Negeri Banjarmasin (Poliban)', kategori: 'Akademisi / Mahasiswa' },
+            { id: 'INST-10', nama: 'Tamu Umum / Perorangan', kategori: 'Umum / Pribadi' }
         ];
 
         const defaultPurposes = [
-            { id: 'TUJ-1', nama: 'Mengikuti Diklat / Pembelajaran', divisi: 'Akademik & Pembelajaran' },
+            { id: 'TUJ-1', nama: 'Mengikuti Diklat / Pelatihan', divisi: 'Akademik & Pembelajaran' },
             { id: 'TUJ-2', nama: 'Rapat Koordinasi / Audiensi', divisi: 'Manajemen' },
-            { id: 'TUJ-3', nama: 'Pekerjaan Pemeliharaan / Vendor', divisi: 'Fasilitas & Umum' },
-            { id: 'TUJ-4', nama: 'Pengiriman Dokumen / Paket', divisi: 'Administrasi & Umum' },
-            { id: 'TUJ-5', nama: 'Kunjungan Studi / Magang', divisi: 'SDM & Umum' },
-            { id: 'TUJ-6', nama: 'Inspeksi / Audit K3L', divisi: 'K3L & Keamanan' }
+            { id: 'TUJ-3', nama: 'Maintenance / Perbaikan Sarana', divisi: 'Umum & Fasilitas' },
+            { id: 'TUJ-4', nama: 'Pengiriman Dokumen / Paket', divisi: 'Administrasi' },
+            { id: 'TUJ-5', nama: 'Kunjungan Kerja / Studi Banding', divisi: 'Humas & Umum' },
+            { id: 'TUJ-6', nama: 'Magang / PKL / Penelitian', divisi: 'SDM & Umum' }
         ];
 
         const defaultUsers = [
@@ -1055,66 +1146,42 @@
             }
         ];
 
-        const MENU_TAB_MAP = {
-            'Form Check-In': { tabId: 'tab-registrasi', viewName: 'registrasi' },
-            'Data Pengunjung': { tabId: 'tab-pengunjung', viewName: 'pengunjung' },
-            'Data Master Institusi': { tabId: 'tab-master-institusi', viewName: 'master-institusi' },
-            'Data Master Tujuan': { tabId: 'tab-master-tujuan', viewName: 'master-tujuan' },
-            'Data Master User': { tabId: 'tab-master-user', viewName: 'master-user' }
-        };
+        function getInitialVisitors() {
+            const now = new Date();
+            const fmtDate = (d) => {
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+            };
+            const start1 = new Date(now.getTime() - 45 * 60000);
+            return [
+                {
+                    id: 'VMS-' + Date.now(),
+                    nama: 'Ahmad Fauzi',
+                    jenisIdentitas: 'KTP',
+                    identitas: '6371011205920004',
+                    kontak: '081251234567',
+                    email: 'ahmad.fauzi@pln.co.id',
+                    institusi: 'PT PLN (Persero) UIW Kalselteng',
+                    jumlahRombongan: 1,
+                    kendaraan: 'Mobil',
+                    plat: 'DA 1420 PB',
+                    tujuan: 'Rapat Koordinasi / Audiensi — (Divisi: Manajemen)',
+                    waktuMulai: fmtDate(start1),
+                    waktuSelesai: null,
+                    status: 'Aktif',
+                    foto: ''
+                }
+            ];
+        }
 
         let visitors = [];
         let institutions = [];
         let purposes = [];
         let users = [];
         let activeUser = null;
-        let visiblePasswords = {};
-        let currentPhotoBase64 = '';
-        let videoStream = null;
         let isDbSynced = false;
-
-        function getInitialVisitors() {
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-
-            return [
-                {
-                    id: 'VIS-2026001',
-                    nama: 'Ahmad Fauzi',
-                    jenisIdentitas: 'KTP',
-                    identitas: '6371011205880002',
-                    kontak: '081251009988',
-                    email: 'ahmad.fauzi@pln.co.id',
-                    institusi: 'PT PLN (Persero) UIW Kalselteng',
-                    jumlahRombongan: 3,
-                    kendaraan: 'Mobil',
-                    plat: 'DA 1420 BJ',
-                    tujuan: 'Rapat Koordinasi / Audiensi — (Divisi: Manajemen)',
-                    waktuMulai: `${todayStr} 08:15:00`,
-                    waktuSelesai: null,
-                    status: 'Aktif',
-                    foto: ''
-                },
-                {
-                    id: 'VIS-2026002',
-                    nama: 'Rina Marlina',
-                    jenisIdentitas: 'SIM',
-                    identitas: '8904152201940005',
-                    kontak: '085248771122',
-                    email: '-',
-                    institusi: 'PT Haleyora Power',
-                    jumlahRombongan: 1,
-                    kendaraan: 'Motor',
-                    plat: 'DA 6891 KQ',
-                    tujuan: 'Pekerjaan Pemeliharaan / Vendor — (Divisi: Fasilitas & Umum)',
-                    waktuMulai: `${todayStr} 09:05:12`,
-                    waktuSelesai: `${todayStr} 11:30:45`,
-                    status: 'Selesai',
-                    foto: ''
-                }
-            ];
-        }
+        let webcamStream = null;
+        let capturedPhotoData = '';
 
         // --- 2. INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', () => {
@@ -1122,58 +1189,68 @@
             updateClock();
             setInterval(updateClock, 1000);
             refreshUI();
+            renderAuthState();
+            togglePlatField();
 
-            // Tutup dropdown searchable saat klik di luar
+            // Close searchable dropdowns when clicking outside
             document.addEventListener('click', (e) => {
-                const instBox = document.getElementById('institusi-combobox');
-                const purpBox = document.getElementById('tujuan-combobox');
-                if (instBox && !instBox.contains(e.target)) {
+                if (!document.getElementById('institusi-combobox')?.contains(e.target)) {
                     closeSearchDropdown('institusi');
                 }
-                if (purpBox && !purpBox.contains(e.target)) {
+                if (!document.getElementById('tujuan-combobox')?.contains(e.target)) {
                     closeSearchDropdown('tujuan');
                 }
             });
 
-            // Jika webhook Google Sheets sudah dikonfigurasi, otomatis tarik data dari Sheets
-            const savedWebhook = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
-            if (savedWebhook) {
+            // Auto-sync from Google Sheets if webhook URL is configured
+            if (localStorage.getItem(STORAGE_KEYS.WEBHOOK)) {
                 fetchFromGoogleSheets(false);
             }
         });
 
         function loadAllData() {
             try {
-                const savedVisitors = localStorage.getItem(STORAGE_KEYS.VISITORS);
-                const savedInst = localStorage.getItem(STORAGE_KEYS.INSTITUTIONS);
-                const savedPurp = localStorage.getItem(STORAGE_KEYS.PURPOSES);
-                const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
-                const savedActiveUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+                const rawVis = localStorage.getItem(STORAGE_KEYS.VISITORS);
+                visitors = rawVis ? JSON.parse(rawVis) : getInitialVisitors();
 
-                visitors = savedVisitors ? JSON.parse(savedVisitors) : getInitialVisitors();
-                institutions = savedInst ? JSON.parse(savedInst) : [...defaultInstitutions];
-                purposes = savedPurp ? JSON.parse(savedPurp) : [...defaultPurposes];
-                users = savedUsers ? JSON.parse(savedUsers) : [...defaultUsers];
-                activeUser = savedActiveUser ? JSON.parse(savedActiveUser) : users[0];
+                const rawInst = localStorage.getItem(STORAGE_KEYS.INSTITUTIONS);
+                institutions = rawInst ? JSON.parse(rawInst) : [...defaultInstitutions];
 
-                if (!savedVisitors || !savedUsers) saveToStorage();
+                const rawPurp = localStorage.getItem(STORAGE_KEYS.PURPOSES);
+                purposes = rawPurp ? JSON.parse(rawPurp) : [...defaultPurposes];
+
+                const rawUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+                users = rawUsers ? JSON.parse(rawUsers) : JSON.parse(JSON.stringify(defaultUsers));
+
+                const rawActive = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+                if (rawActive) {
+                    const parsed = JSON.parse(rawActive);
+                    activeUser = users.find(u => u.username.toLowerCase() === parsed.username.toLowerCase()) || null;
+                } else {
+                    activeUser = null;
+                }
             } catch (e) {
-                console.error("Error loading data:", e);
                 visitors = getInitialVisitors();
                 institutions = [...defaultInstitutions];
                 purposes = [...defaultPurposes];
-                users = [...defaultUsers];
-                activeUser = users[0];
+                users = JSON.parse(JSON.stringify(defaultUsers));
+                activeUser = null;
             }
         }
 
         function saveToStorage() {
-            localStorage.setItem(STORAGE_KEYS.VISITORS, JSON.stringify(visitors));
-            localStorage.setItem(STORAGE_KEYS.INSTITUTIONS, JSON.stringify(institutions));
-            localStorage.setItem(STORAGE_KEYS.PURPOSES, JSON.stringify(purposes));
-            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-            if (activeUser) {
-                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(activeUser));
+            try {
+                localStorage.setItem(STORAGE_KEYS.VISITORS, JSON.stringify(visitors));
+                localStorage.setItem(STORAGE_KEYS.INSTITUTIONS, JSON.stringify(institutions));
+                localStorage.setItem(STORAGE_KEYS.PURPOSES, JSON.stringify(purposes));
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                if (activeUser) {
+                    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(activeUser));
+                } else {
+                    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+                }
+            } catch (e) {
+                console.warn('Storage save error:', e);
             }
         }
 
@@ -1185,7 +1262,20 @@
             updateStats();
         }
 
-        // --- 3. SIDEBAR COLLAPSIBLE & CLOCK ---
+        // --- 3. CLOCK & NAVIGATION & SIDEBAR ---
+        function updateClock() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('live-date');
+            if (clockEl) clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            if (dateEl) {
+                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                dateEl.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            }
+        }
+
         function toggleSidebar(forceState) {
             const sidebar = document.getElementById('app-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -1193,12 +1283,15 @@
 
             const isDesktop = window.innerWidth >= 1024;
             if (isDesktop) {
-                const shouldCollapse = typeof forceState === 'boolean' ? !forceState : !sidebar.classList.contains('sidebar-collapsed');
-                sidebar.classList.toggle('sidebar-collapsed', shouldCollapse);
+                if (typeof forceState === 'boolean') {
+                    sidebar.classList.toggle('sidebar-collapsed', !forceState);
+                } else {
+                    sidebar.classList.toggle('sidebar-collapsed');
+                }
             } else {
                 const isOpen = !sidebar.classList.contains('-translate-x-full');
-                const nextOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
-                if (nextOpen) {
+                const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+                if (shouldOpen) {
                     sidebar.classList.remove('-translate-x-full');
                     if (backdrop) backdrop.classList.remove('hidden');
                 } else {
@@ -1208,30 +1301,15 @@
             }
         }
 
-        function updateClock() {
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-            document.getElementById('live-clock').textContent = timeStr;
-            document.getElementById('live-date').textContent = dateStr;
-        }
-
-        function getFormattedTimestamp() {
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-        }
-
-        // --- 4. TAB NAVIGATION ---
-        function switchTab(tabName) {
+        function switchTab(viewName) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.sidebar-item').forEach(el => {
-                el.classList.remove('active');
-                el.classList.add('text-slate-600');
+            document.querySelectorAll('.sidebar-item').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-slate-600');
             });
 
-            const targetView = document.getElementById(`view-${tabName}`);
-            const targetTab = document.getElementById(`tab-${tabName}`);
+            const targetView = document.getElementById('view-' + viewName);
+            const targetTab = document.getElementById('tab-' + viewName);
             if (targetView) targetView.classList.remove('hidden');
             if (targetTab) {
                 targetTab.classList.add('active');
@@ -1243,55 +1321,220 @@
             }
         }
 
-        // --- 5. FORM LOGIC & SEARCHABLE DROPDOWNS ---
-        function updateIdentityPlaceholder() {
-            const jenis = document.getElementById('inp-jenis-identitas').value;
-            const input = document.getElementById('inp-identitas');
-            const placeholders = {
-                'KTP': 'Contoh: 6371021508900001 (16 digit)',
-                'SIM': 'Contoh: 890415220194',
-                'Paspor': 'Contoh: X1234567',
-                'Kartu Pegawai / ID': 'Contoh: NIP / ID Pegawai',
-                'Kartu Mahasiswa / Pelajar': 'Contoh: NIM / NIS'
-            };
-            input.placeholder = placeholders[jenis] || 'Masukkan nomor identitas...';
-        }
-
-        function validateOptionalEmailField() {
-            const emailInput = document.getElementById('inp-email');
-            const msg = document.getElementById('email-validation-msg');
-            const val = emailInput.value.trim();
-
-            if (!val) {
-                msg.classList.add('hidden');
-                emailInput.classList.remove('border-red-500', 'focus:ring-red-500');
-                return true;
-            }
-
-            const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
-            if (!isValid) {
-                msg.classList.remove('hidden');
-                emailInput.classList.add('border-red-500', 'focus:ring-red-500');
-                return false;
+        // --- 3B. AUTHENTICATION, LOGIN GATEWAY & PERMISSIONS ---
+        function toggleAuthPasswordVisibility() {
+            const inp = document.getElementById('auth-password');
+            const icon = document.getElementById('icon-auth-pwd');
+            if (!inp || !icon) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
             } else {
-                msg.classList.add('hidden');
-                emailInput.classList.remove('border-red-500', 'focus:ring-red-500');
-                return true;
+                inp.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
             }
         }
 
+        function renderAuthState() {
+            const authScreen = document.getElementById('auth-screen');
+            const appWrapper = document.getElementById('main-app-wrapper');
+            const headerUser = document.getElementById('header-active-username');
+            const errorBox = document.getElementById('auth-error-box');
+
+            if (errorBox) errorBox.classList.add('hidden');
+
+            if (activeUser) {
+                if (authScreen) authScreen.classList.add('hidden');
+                if (appWrapper) appWrapper.classList.remove('hidden');
+                if (headerUser) headerUser.textContent = activeUser.username;
+                applyUserPermissions();
+            } else {
+                if (authScreen) authScreen.classList.remove('hidden');
+                if (appWrapper) appWrapper.classList.add('hidden');
+                if (headerUser) headerUser.textContent = '-';
+            }
+        }
+
+        function handleMainLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('auth-username');
+            const passwordInput = document.getElementById('auth-password');
+            const errorBox = document.getElementById('auth-error-box');
+            const errorText = document.getElementById('auth-error-text');
+
+            const uname = (usernameInput?.value || '').trim();
+            const pwd = (passwordInput?.value || '').trim();
+
+            const matched = users.find(
+                u => u.username.toLowerCase() === uname.toLowerCase() && String(u.password) === pwd
+            );
+
+            if (!matched) {
+                if (errorText) errorText.textContent = 'Username atau password salah. Periksa kembali data di Master User.';
+                if (errorBox) errorBox.classList.remove('hidden');
+                showToast('Login gagal! Username atau password tidak sesuai.', 'error');
+                return;
+            }
+
+            activeUser = matched;
+            saveToStorage();
+            if (usernameInput) usernameInput.value = '';
+            if (passwordInput) passwordInput.value = '';
+            renderAuthState();
+            showToast(`Selamat datang, ${matched.username}!`, 'success');
+        }
+
+        function handleLogout() {
+            activeUser = null;
+            saveToStorage();
+            renderAuthState();
+            showToast('Anda telah keluar dari sistem.', 'info');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal')?.classList.add('hidden');
+        }
+
+        function handleUserLogin(e) {
+            e.preventDefault();
+            const uname = (document.getElementById('login-username-input')?.value || '').trim();
+            const pwd = (document.getElementById('login-password-input')?.value || '').trim();
+            const matched = users.find(
+                u => u.username.toLowerCase() === uname.toLowerCase() && String(u.password) === pwd
+            );
+            if (!matched) {
+                showToast('Username atau password salah!', 'error');
+                return;
+            }
+            activeUser = matched;
+            saveToStorage();
+            closeLoginModal();
+            renderAuthState();
+            showToast(`Berhasil beralih ke akun ${matched.username}.`, 'success');
+        }
+
+        function applyUserPermissions() {
+            if (!activeUser) return;
+            const allowedMenus = Array.isArray(activeUser.menus) ? activeUser.menus : [];
+            let firstAllowedView = null;
+            let activeViewStillAllowed = false;
+
+            Object.entries(MENU_TAB_MAP).forEach(([menuLabel, cfg]) => {
+                const tabBtn = document.getElementById(cfg.tabId);
+                const viewEl = document.getElementById('view-' + cfg.viewName);
+                const isAllowed = allowedMenus.includes(menuLabel);
+
+                if (tabBtn) {
+                    tabBtn.classList.toggle('hidden', !isAllowed);
+                }
+                if (isAllowed) {
+                    if (!firstAllowedView) firstAllowedView = cfg.viewName;
+                    if (viewEl && !viewEl.classList.contains('hidden')) {
+                        activeViewStillAllowed = true;
+                    }
+                }
+            });
+
+            if (!activeViewStillAllowed && firstAllowedView) {
+                switchTab(firstAllowedView);
+            }
+        }
+
+        function deleteMasterUser(id) {
+            const target = users.find(u => u.id === id);
+            if (!target) return;
+            if (users.length <= 1) {
+                showToast('Minimal harus tersisa 1 akun user di sistem!', 'error');
+                return;
+            }
+            if (activeUser && activeUser.id === id) {
+                showToast('Tidak dapat menghapus akun yang sedang aktif login!', 'error');
+                return;
+            }
+            users = users.filter(u => u.id !== id);
+            saveToStorage();
+            refreshUI();
+            syncToGoogleSheets('DELETE_USER', target);
+            showToast(`User "${target.username}" berhasil dihapus.`, 'info');
+        }
+
+        function setDbStatusBadge(synced, loading = false) {
+            isDbSynced = synced;
+            const badge = document.getElementById('db-status-badge');
+            const loginBadge = document.getElementById('login-db-status');
+            const instPill = document.getElementById('institusi-sync-pill');
+            const tujPill = document.getElementById('tujuan-sync-pill');
+
+            if (loading) {
+                if (badge) {
+                    badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span> Memuat DB...';
+                }
+                if (loginBadge) {
+                    loginBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-300 animate-ping"></span> Memuat DB...';
+                }
+                if (instPill) {
+                    instPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700';
+                    instPill.textContent = 'Memuat DB...';
+                }
+                if (tujPill) {
+                    tujPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700';
+                    tujPill.textContent = 'Memuat DB...';
+                }
+                return;
+            }
+
+            if (synced) {
+                if (badge) {
+                    badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sheets-50 text-sheets-700 border border-sheets-200';
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sheets-500"></span> Sinkron Google Sheets';
+                }
+                if (loginBadge) {
+                    loginBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Sinkron Google Sheets';
+                }
+                if (instPill) {
+                    instPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sheets-100 text-sheets-800';
+                    instPill.textContent = 'Sinkron Sheets';
+                }
+                if (tujPill) {
+                    tujPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sheets-100 text-sheets-800';
+                    tujPill.textContent = 'Sinkron Sheets';
+                }
+            } else {
+                if (badge) {
+                    badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Lokal';
+                }
+                if (loginBadge) {
+                    loginBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Mode Lokal';
+                }
+                if (instPill) {
+                    instPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+                    instPill.textContent = 'Mode Lokal';
+                }
+                if (tujPill) {
+                    tujPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+                    tujPill.textContent = 'Mode Lokal';
+                }
+            }
+        }
+
+        // --- 4. SEARCHABLE DROPDOWNS & FORM LOGIC ---
         function populateDropdowns() {
-            renderSearchDropdownOptions('institusi', '');
-            renderSearchDropdownOptions('tujuan', '');
+            renderSearchDropdownItems('institusi', document.getElementById('inp-institusi-search')?.value || '');
+            renderSearchDropdownItems('tujuan', document.getElementById('inp-tujuan-search')?.value || '');
         }
 
         function openSearchDropdown(type) {
             const listEl = document.getElementById(`dropdown-list-${type}`);
-            if (!listEl) return;
+            const inputEl = document.getElementById(`inp-${type}-search`);
+            const hiddenEl = document.getElementById(`inp-${type}`);
+            if (!listEl || !inputEl) return;
+
+            const query = (hiddenEl && hiddenEl.value === inputEl.value) ? '' : inputEl.value;
+            renderSearchDropdownItems(type, query);
             listEl.classList.remove('hidden');
             listEl.scrollTop = 0;
-            const searchVal = document.getElementById(`inp-${type}-search`).value;
-            renderSearchDropdownOptions(type, searchVal);
         }
 
         function closeSearchDropdown(type) {
@@ -1310,43 +1553,44 @@
         }
 
         function filterSearchDropdown(type) {
-            const searchInput = document.getElementById(`inp-${type}-search`);
-            const hiddenInput = document.getElementById(`inp-${type}`);
+            const inputEl = document.getElementById(`inp-${type}-search`);
+            const hiddenEl = document.getElementById(`inp-${type}`);
             const clearBtn = document.getElementById(`btn-clear-${type}`);
-            const query = searchInput.value;
+            if (!inputEl) return;
 
-            hiddenInput.value = '';
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', query.length === 0);
-            }
+            if (hiddenEl) hiddenEl.value = '';
+            if (clearBtn) clearBtn.classList.toggle('hidden', !inputEl.value);
 
             const listEl = document.getElementById(`dropdown-list-${type}`);
             if (listEl) {
                 listEl.classList.remove('hidden');
                 listEl.scrollTop = 0;
             }
-            renderSearchDropdownOptions(type, query);
+            renderSearchDropdownItems(type, inputEl.value);
         }
 
         function clearSearchDropdown(type) {
-            document.getElementById(`inp-${type}-search`).value = '';
-            document.getElementById(`inp-${type}`).value = '';
+            const inputEl = document.getElementById(`inp-${type}-search`);
+            const hiddenEl = document.getElementById(`inp-${type}`);
             const clearBtn = document.getElementById(`btn-clear-${type}`);
+            if (inputEl) inputEl.value = '';
+            if (hiddenEl) hiddenEl.value = '';
             if (clearBtn) clearBtn.classList.add('hidden');
             openSearchDropdown(type);
-            document.getElementById(`inp-${type}-search`).focus();
+            if (inputEl) inputEl.focus();
         }
 
-        function selectSearchDropdownItem(type, encodedValue) {
-            const val = decodeURIComponent(encodedValue);
-            document.getElementById(`inp-${type}`).value = val;
-            document.getElementById(`inp-${type}-search`).value = val;
+        function selectSearchDropdownItem(type, value) {
+            const inputEl = document.getElementById(`inp-${type}-search`);
+            const hiddenEl = document.getElementById(`inp-${type}`);
             const clearBtn = document.getElementById(`btn-clear-${type}`);
+            if (inputEl) inputEl.value = value;
+            if (hiddenEl) hiddenEl.value = value;
             if (clearBtn) clearBtn.classList.remove('hidden');
             closeSearchDropdown(type);
         }
 
-        function renderSearchDropdownOptions(type, query) {
+        function renderSearchDropdownItems(type, query) {
             const listEl = document.getElementById(`dropdown-list-${type}`);
             if (!listEl) return;
             const q = String(query || '').trim().toLowerCase();
@@ -1360,21 +1604,20 @@
                 if (filtered.length === 0) {
                     listEl.innerHTML = `
                         <div class="p-3 text-xs text-slate-500 text-center">
-                            Institusi "${escapeHtml(query)}" tidak ditemukan. Klik <strong>+ Tambah Institusi Baru</strong> di atas.
-                        </div>`;
+                            Institusi "<strong>${escapeHtml(query)}</strong>" tidak ditemukan.<br>
+                            <button type="button" onclick="openQuickAddPrefilled('institusi', '${escapeAttr(query)}')" class="mt-1.5 text-sheets-700 font-bold hover:underline">
+                                + Tambahkan sebagai Institusi Baru
+                            </button>
+                        </div>
+                    `;
                     return;
                 }
 
-                const headerInfo = `
-                    <div class="px-3.5 py-1.5 bg-slate-50 text-[10px] font-semibold text-slate-400 flex justify-between items-center sticky top-0 z-10 border-b border-slate-100">
-                        <span>Menampilkan ${filtered.length} institusi</span>
-                        <span>Scroll untuk lainnya</span>
-                    </div>`;
-
-                listEl.innerHTML = headerInfo + filtered.map(item => `
-                    <button type="button" onclick="selectSearchDropdownItem('institusi', '${encodeURIComponent(item.nama)}')"
-                        class="w-full text-left px-3.5 py-2.5 text-xs hover:bg-sheets-50 transition flex items-center justify-between gap-2">
-                        <span class="font-semibold text-slate-800">${escapeHtml(item.nama)}</span>
+                const infoHeader = `<div class="px-3.5 py-1.5 bg-slate-50 text-[10px] font-semibold text-slate-400 sticky top-0 z-10 border-b border-slate-100">Menampilkan ${filtered.length} institusi (gulir untuk melihat lainnya)</div>`;
+                listEl.innerHTML = infoHeader + filtered.map(item => `
+                    <button type="button" onclick="selectSearchDropdownItem('institusi', '${escapeAttr(item.nama)}')"
+                        class="w-full text-left px-3.5 py-2.5 hover:bg-sheets-50 transition flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-800">${escapeHtml(item.nama)}</span>
                         <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">${escapeHtml(item.kategori || 'Umum')}</span>
                     </button>
                 `).join('');
@@ -1387,29 +1630,78 @@
                 if (filtered.length === 0) {
                     listEl.innerHTML = `
                         <div class="p-3 text-xs text-slate-500 text-center">
-                            Tujuan "${escapeHtml(query)}" tidak ditemukan. Klik <strong>+ Tambah Tujuan Baru</strong> di atas.
-                        </div>`;
+                            Tujuan "<strong>${escapeHtml(query)}</strong>" tidak ditemukan.<br>
+                            <button type="button" onclick="openQuickAddPrefilled('tujuan', '${escapeAttr(query)}')" class="mt-1.5 text-purple-700 font-bold hover:underline">
+                                + Tambahkan sebagai Tujuan Baru
+                            </button>
+                        </div>
+                    `;
                     return;
                 }
 
-                const headerInfo = `
-                    <div class="px-3.5 py-1.5 bg-slate-50 text-[10px] font-semibold text-slate-400 flex justify-between items-center sticky top-0 z-10 border-b border-slate-100">
-                        <span>Menampilkan ${filtered.length} tujuan</span>
-                        <span>Scroll untuk lainnya</span>
-                    </div>`;
-
-                listEl.innerHTML = headerInfo + filtered.map(item => {
+                const infoHeader = `<div class="px-3.5 py-1.5 bg-slate-50 text-[10px] font-semibold text-slate-400 sticky top-0 z-10 border-b border-slate-100">Menampilkan ${filtered.length} tujuan (gulir untuk melihat lainnya)</div>`;
+                listEl.innerHTML = infoHeader + filtered.map(item => {
                     const divisiLabel = item.divisi || 'Umum';
-                    const fullValue = `${item.nama} — (Divisi: ${divisiLabel})`;
+                    const fullVal = `${item.nama} — (Divisi: ${divisiLabel})`;
                     return `
-                        <button type="button" onclick="selectSearchDropdownItem('tujuan', '${encodeURIComponent(fullValue)}')"
-                            class="w-full text-left px-3.5 py-2.5 text-xs hover:bg-purple-50 transition flex items-center justify-between gap-2">
-                            <span class="font-semibold text-slate-800">${escapeHtml(item.nama)}</span>
+                        <button type="button" onclick="selectSearchDropdownItem('tujuan', '${escapeAttr(fullVal)}')"
+                            class="w-full text-left px-3.5 py-2.5 hover:bg-purple-50 transition flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-800">${escapeHtml(item.nama)}</span>
                             <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-100 shrink-0">Divisi: ${escapeHtml(divisiLabel)}</span>
                         </button>
                     `;
                 }).join('');
             }
+        }
+
+        function openQuickAddPrefilled(type, text) {
+            closeSearchDropdown(type);
+            const box = document.getElementById('quick-add-' + type);
+            if (box) box.classList.remove('hidden');
+            if (type === 'institusi') {
+                const inp = document.getElementById('new-institusi-nama');
+                if (inp) { inp.value = text; inp.focus(); }
+            } else {
+                const inp = document.getElementById('new-tujuan-nama');
+                if (inp) { inp.value = text; inp.focus(); }
+            }
+        }
+
+        function updateIdentityPlaceholder() {
+            const jenis = document.getElementById('inp-jenis-identitas').value;
+            const inp = document.getElementById('inp-identitas');
+            const map = {
+                'KTP': 'Contoh: 6371021508900001 (16 digit)',
+                'SIM': 'Contoh: 900814210045',
+                'Paspor': 'Contoh: C1234567',
+                'Kartu Pegawai / ID': 'Contoh: NIP / ID Pegawai',
+                'Kartu Mahasiswa / Pelajar': 'Contoh: NIM / NIS'
+            };
+            inp.placeholder = map[jenis] || 'Masukkan nomor identitas...';
+        }
+
+        function validateOptionalEmailField() {
+            const emailInp = document.getElementById('inp-email');
+            const msgEl = document.getElementById('email-validation-msg');
+            if (!emailInp || !msgEl) return true;
+
+            const val = emailInp.value.trim();
+            if (!val) {
+                emailInp.classList.remove('border-red-500', 'focus:ring-red-500');
+                msgEl.classList.add('hidden');
+                return true;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            const isValid = emailRegex.test(val);
+            if (!isValid) {
+                emailInp.classList.add('border-red-500', 'focus:ring-red-500');
+                msgEl.classList.remove('hidden');
+            } else {
+                emailInp.classList.remove('border-red-500', 'focus:ring-red-500');
+                msgEl.classList.add('hidden');
+            }
+            return isValid;
         }
 
         function togglePlatField() {
@@ -1421,13 +1713,15 @@
             if (kendaraan === 'Umum') {
                 platInput.required = false;
                 platInput.value = '';
-                platInput.placeholder = 'Tidak wajib untuk kendaraan umum / pejalan kaki';
+                platInput.placeholder = 'Tidak perlu plat (Transportasi Umum / Jalan Kaki)';
+                platInput.disabled = true;
                 platInput.classList.add('bg-slate-100', 'text-slate-400');
                 reqMark.classList.add('hidden');
-                hint.textContent = 'Opsional karena memilih kendaraan umum / jalan kaki.';
+                hint.textContent = 'Opsional / otomatis "-" untuk pengunjung tanpa kendaraan pribadi.';
             } else {
                 platInput.required = true;
-                platInput.placeholder = kendaraan === 'Motor' ? 'Contoh: DA 6891 KQ' : 'Contoh: DA 1420 BJ';
+                platInput.disabled = false;
+                platInput.placeholder = kendaraan === 'Motor' ? 'Contoh: DA 6891 KQ' : 'Contoh: DA 1420 PB';
                 platInput.classList.remove('bg-slate-100', 'text-slate-400');
                 reqMark.classList.remove('hidden');
                 hint.textContent = `Wajib diisi untuk kendaraan ${kendaraan}.`;
@@ -1435,7 +1729,7 @@
         }
 
         function toggleQuickAdd(type) {
-            const box = document.getElementById(`quick-add-${type}`);
+            const box = document.getElementById('quick-add-' + type);
             box.classList.toggle('hidden');
         }
 
@@ -1448,17 +1742,17 @@
             }
             const existing = institutions.find(i => i.nama.toLowerCase() === nama.toLowerCase());
             if (existing) {
-                selectSearchDropdownItem('institusi', encodeURIComponent(existing.nama));
+                selectSearchDropdownItem('institusi', existing.nama);
                 toggleQuickAdd('institusi');
-                showToast('Institusi sudah ada di database dan langsung dipilih.', 'info');
+                showToast('Institusi sudah ada, langsung dipilih.', 'info');
                 return;
             }
-
             const newItem = { id: 'INST-' + Date.now(), nama, kategori };
-            institutions = [newItem, ...institutions];
+            institutions.unshift(newItem);
             saveToStorage();
-            refreshUI();
-            selectSearchDropdownItem('institusi', encodeURIComponent(nama));
+            populateDropdowns();
+            renderMasterTables();
+            selectSearchDropdownItem('institusi', nama);
             document.getElementById('new-institusi-nama').value = '';
             toggleQuickAdd('institusi');
             syncToGoogleSheets('ADD_INSTITUSI', newItem);
@@ -1472,24 +1766,24 @@
                 showToast('Nama tujuan kunjungan wajib diisi!', 'error');
                 return;
             }
-            const existing = purposes.find(p =>
-                p.nama.toLowerCase() === nama.toLowerCase() &&
-                (p.divisi || 'Umum').toLowerCase() === divisi.toLowerCase()
+            const existing = purposes.find(
+                p => p.nama.toLowerCase() === nama.toLowerCase() &&
+                     (p.divisi || 'Umum').toLowerCase() === divisi.toLowerCase()
             );
             if (existing) {
-                const existingValue = `${existing.nama} — (Divisi: ${existing.divisi || 'Umum'})`;
-                selectSearchDropdownItem('tujuan', encodeURIComponent(existingValue));
+                const existingVal = `${existing.nama} — (Divisi: ${existing.divisi || 'Umum'})`;
+                selectSearchDropdownItem('tujuan', existingVal);
                 toggleQuickAdd('tujuan');
-                showToast('Tujuan dengan divisi tersebut sudah ada dan langsung dipilih.', 'info');
+                showToast('Kombinasi tujuan & divisi tersebut sudah terdaftar, langsung dipilih.', 'info');
                 return;
             }
-
             const newItem = { id: 'TUJ-' + Date.now(), nama, divisi };
-            purposes = [newItem, ...purposes];
+            purposes.unshift(newItem);
             saveToStorage();
-            refreshUI();
-            const newValue = `${nama} — (Divisi: ${divisi})`;
-            selectSearchDropdownItem('tujuan', encodeURIComponent(newValue));
+            populateDropdowns();
+            renderMasterTables();
+            const selectedVal = `${nama} — (Divisi: ${divisi})`;
+            selectSearchDropdownItem('tujuan', selectedVal);
             document.getElementById('new-tujuan-nama').value = '';
             document.getElementById('new-tujuan-divisi').value = '';
             toggleQuickAdd('tujuan');
@@ -1497,113 +1791,114 @@
             showToast(`Tujuan "${nama}" (Divisi: ${divisi}) ditambahkan ke Master Tujuan.`, 'success');
         }
 
+        function formatTimestamp(dateObj = new Date()) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+        }
+
         function handleVisitorSubmit(e) {
             e.preventDefault();
 
             if (!validateOptionalEmailField()) {
-                showToast('Format alamat email tidak valid! Periksa kembali atau kosongkan jika tidak ada.', 'error');
+                showToast('Format alamat email tidak valid! Perbaiki atau kosongkan kolom email.', 'error');
                 document.getElementById('inp-email').focus();
                 return;
             }
 
+            const nama = document.getElementById('inp-nama').value.trim();
+            const jenisIdentitas = document.getElementById('inp-jenis-identitas').value;
+            const identitas = document.getElementById('inp-identitas').value.trim();
+            const kontak = document.getElementById('inp-kontak').value.trim();
+            const email = document.getElementById('inp-email').value.trim() || '-';
+            const jumlahRombongan = Math.max(1, parseInt(document.getElementById('inp-rombongan').value, 10) || 1);
+
             const institusiHidden = document.getElementById('inp-institusi').value.trim();
             const institusiTyped = document.getElementById('inp-institusi-search').value.trim();
-            let institusi = institusiHidden;
-            if (!institusi && institusiTyped) {
-                const matchedInst = institutions.find(i => i.nama.toLowerCase() === institusiTyped.toLowerCase());
-                if (matchedInst) institusi = matchedInst.nama;
-            }
-            if (!institusi) {
-                showToast('Silakan pilih Asal Institusi dari daftar atau klik "+ Tambah Institusi Baru"!', 'error');
-                document.getElementById('inp-institusi-search').focus();
-                openSearchDropdown('institusi');
-                return;
-            }
-
-            const tujuanHidden = document.getElementById('inp-tujuan').value.trim();
-            const tujuanTyped = document.getElementById('inp-tujuan-search').value.trim();
-            let tujuan = tujuanHidden;
-            if (!tujuan && tujuanTyped) {
-                const matchedPurp = purposes.find(p => {
-                    const label = `${p.nama} — (Divisi: ${p.divisi || 'Umum'})`;
-                    return label.toLowerCase() === tujuanTyped.toLowerCase() || p.nama.toLowerCase() === tujuanTyped.toLowerCase();
-                });
-                if (matchedPurp) tujuan = `${matchedPurp.nama} — (Divisi: ${matchedPurp.divisi || 'Umum'})`;
-            }
-            if (!tujuan) {
-                showToast('Silakan pilih Tujuan Kunjungan dari daftar atau klik "+ Tambah Tujuan Baru"!', 'error');
-                document.getElementById('inp-tujuan-search').focus();
-                openSearchDropdown('tujuan');
-                return;
-            }
+            const institusi = institusiHidden || institusiTyped;
 
             const kendaraan = document.querySelector('input[name="kendaraan"]:checked').value;
             const platRaw = document.getElementById('inp-plat').value.trim().toUpperCase();
-            if (kendaraan !== 'Umum' && !platRaw) {
-                showToast(`Nomor plat wajib diisi untuk kendaraan ${kendaraan}!`, 'error');
-                document.getElementById('inp-plat').focus();
+            const plat = kendaraan === 'Umum' ? '-' : (platRaw || '-');
+
+            const tujuanHidden = document.getElementById('inp-tujuan').value.trim();
+            const tujuanTyped = document.getElementById('inp-tujuan-search').value.trim();
+            const tujuan = tujuanHidden || tujuanTyped;
+
+            if (!institusi) {
+                showToast('Silakan pilih atau ketik Asal Institusi!', 'error');
+                document.getElementById('inp-institusi-search').focus();
+                return;
+            }
+            if (!tujuan) {
+                showToast('Silakan pilih atau ketik Tujuan Kunjungan!', 'error');
+                document.getElementById('inp-tujuan-search').focus();
                 return;
             }
 
-            const rombonganVal = Math.max(1, parseInt(document.getElementById('inp-rombongan').value, 10) || 1);
-
             const newVisitor = {
-                id: 'VIS-' + Date.now().toString().slice(-6),
-                nama: document.getElementById('inp-nama').value.trim(),
-                jenisIdentitas: document.getElementById('inp-jenis-identitas').value,
-                identitas: document.getElementById('inp-identitas').value.trim(),
-                kontak: document.getElementById('inp-kontak').value.trim(),
-                email: document.getElementById('inp-email').value.trim() || '-',
+                id: 'VMS-' + Date.now(),
+                nama,
+                jenisIdentitas,
+                identitas,
+                kontak,
+                email,
                 institusi,
-                jumlahRombongan: rombonganVal,
+                jumlahRombongan,
                 kendaraan,
-                plat: kendaraan === 'Umum' ? (platRaw || '-') : platRaw,
+                plat,
                 tujuan,
-                waktuMulai: getFormattedTimestamp(),
+                waktuMulai: formatTimestamp(new Date()),
                 waktuSelesai: null,
                 status: 'Aktif',
-                foto: currentPhotoBase64 || ''
+                foto: capturedPhotoData
             };
 
             visitors.unshift(newVisitor);
             saveToStorage();
             refreshUI();
+
             syncToGoogleSheets('CHECK_IN', newVisitor);
 
-            // Reset Form
+            // Reset form
             document.getElementById('visitor-form').reset();
             document.getElementById('inp-rombongan').value = 1;
             clearSearchDropdown('institusi');
-            clearSearchDropdown('tujuan');
             closeSearchDropdown('institusi');
+            clearSearchDropdown('tujuan');
             closeSearchDropdown('tujuan');
+            validateOptionalEmailField();
+            resetPhotoPreview();
             togglePlatField();
-            resetCameraUI();
 
-            showToast(`Check-In berhasil! ${newVisitor.nama} (${rombonganVal} orang) tercatat masuk pukul ${newVisitor.waktuMulai.split(' ')[1]}.`, 'success');
-            switchTab('pengunjung');
+            showToast(`Check-In berhasil untuk ${nama} (${jumlahRombongan} orang)!`, 'success');
+            if (activeUser && Array.isArray(activeUser.menus) && activeUser.menus.includes('Data Pengunjung')) {
+                switchTab('pengunjung');
+            }
         }
 
-        // --- 6. CAMERA & PHOTO CAPTURE ---
+        // --- 5. WEBCAM & PHOTO UPLOAD ---
         async function startCamera() {
             const video = document.getElementById('webcam-video');
-            const placeholder = document.getElementById('camera-placeholder');
             const preview = document.getElementById('photo-preview');
+            const placeholder = document.getElementById('camera-placeholder');
             const btnCapture = document.getElementById('btn-capture-cam');
 
             try {
-                if (videoStream) {
-                    videoStream.getTracks().forEach(t => t.stop());
+                if (webcamStream) {
+                    webcamStream.getTracks().forEach(t => t.stop());
                 }
-                videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 480, height: 480 }, audio: false });
-                video.srcObject = videoStream;
+                webcamStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+                    audio: false
+                });
+                video.srcObject = webcamStream;
                 video.classList.remove('hidden');
-                placeholder.classList.add('hidden');
                 preview.classList.add('hidden');
+                placeholder.classList.add('hidden');
                 btnCapture.disabled = false;
                 document.getElementById('photo-status').textContent = 'Kamera aktif';
             } catch (err) {
-                showToast('Kamera tidak dapat diakses. Gunakan tombol "Unggah File Foto".', 'error');
+                showToast('Tidak dapat mengakses kamera. Gunakan tombol Unggah File Foto.', 'error');
             }
         }
 
@@ -1612,21 +1907,23 @@
             const canvas = document.getElementById('photo-canvas');
             const preview = document.getElementById('photo-preview');
 
-            if (!videoStream) return;
-            canvas.width = 400;
-            canvas.height = 400;
+            if (!video.srcObject) return;
+            canvas.width = video.videoWidth || 480;
+            canvas.height = video.videoHeight || 480;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-            currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
-            preview.src = currentPhotoBase64;
+            capturedPhotoData = canvas.toDataURL('image/jpeg', 0.75);
+            preview.src = capturedPhotoData;
             preview.classList.remove('hidden');
             video.classList.add('hidden');
 
-            videoStream.getTracks().forEach(t => t.stop());
-            videoStream = null;
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
+            }
             document.getElementById('btn-capture-cam').disabled = true;
-            document.getElementById('photo-status').textContent = 'Foto tersimpan';
+            document.getElementById('photo-status').textContent = 'Foto diambil ✓';
             document.getElementById('photo-status').className = 'text-[11px] font-bold text-sheets-600';
             showToast('Foto pengunjung berhasil diambil!', 'success');
         }
@@ -1634,26 +1931,29 @@
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.getElementById('photo-canvas');
-                    const maxDim = 400;
-                    let w = img.width, h = img.height;
-                    if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
-                    else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
+                    const maxDim = 500;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
+                    else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
                     canvas.width = w;
                     canvas.height = h;
-                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
 
+                    capturedPhotoData = canvas.toDataURL('image/jpeg', 0.75);
                     const preview = document.getElementById('photo-preview');
-                    preview.src = currentPhotoBase64;
+                    preview.src = capturedPhotoData;
                     preview.classList.remove('hidden');
-                    document.getElementById('camera-placeholder').classList.add('hidden');
                     document.getElementById('webcam-video').classList.add('hidden');
-                    document.getElementById('photo-status').textContent = 'File diunggah';
+                    document.getElementById('camera-placeholder').classList.add('hidden');
+                    document.getElementById('photo-status').textContent = 'Foto diunggah ✓';
                     document.getElementById('photo-status').className = 'text-[11px] font-bold text-sheets-600';
                 };
                 img.src = e.target.result;
@@ -1661,11 +1961,11 @@
             reader.readAsDataURL(file);
         }
 
-        function resetCameraUI() {
-            currentPhotoBase64 = '';
-            if (videoStream) {
-                videoStream.getTracks().forEach(t => t.stop());
-                videoStream = null;
+        function resetPhotoPreview() {
+            capturedPhotoData = '';
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
             }
             document.getElementById('webcam-video').classList.add('hidden');
             document.getElementById('photo-preview').classList.add('hidden');
@@ -1675,9 +1975,23 @@
             document.getElementById('photo-status').className = 'text-[11px] font-medium text-slate-500';
         }
 
-        // --- 7. VISITOR TABLE, CHECK-OUT, WA & CSV ---
+        // --- 6. VISITOR TABLE, DATE FILTER & CHECK-OUT ---
+        function parseVisitorDateOnly(timestampStr) {
+            if (!timestampStr) return null;
+            const datePart = timestampStr.split(' ')[0];
+            const parts = datePart.split('/');
+            if (parts.length !== 3) return null;
+            return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+        }
+
+        function clearDateFilter() {
+            document.getElementById('filter-date-start').value = '';
+            document.getElementById('filter-date-end').value = '';
+            renderVisitorTable();
+        }
+
         function getFilteredVisitors() {
-            const keyword = (document.getElementById('search-visitor')?.value || '').toLowerCase();
+            const search = (document.getElementById('search-visitor')?.value || '').toLowerCase();
             const statusFilter = document.getElementById('filter-status')?.value || 'ALL';
             const dateStart = document.getElementById('filter-date-start')?.value || '';
             const dateEnd = document.getElementById('filter-date-end')?.value || '';
@@ -1689,64 +2003,64 @@
             }
 
             return visitors.filter(v => {
+                const matchSearch =
+                    v.nama.toLowerCase().includes(search) ||
+                    v.institusi.toLowerCase().includes(search) ||
+                    v.plat.toLowerCase().includes(search) ||
+                    v.identitas.toLowerCase().includes(search) ||
+                    v.tujuan.toLowerCase().includes(search);
                 const matchStatus = statusFilter === 'ALL' || v.status === statusFilter;
-                const matchKeyword = !keyword ||
-                    v.nama.toLowerCase().includes(keyword) ||
-                    v.institusi.toLowerCase().includes(keyword) ||
-                    v.plat.toLowerCase().includes(keyword) ||
-                    v.tujuan.toLowerCase().includes(keyword) ||
-                    v.identitas.toLowerCase().includes(keyword);
 
-                const visitDate = (v.waktuMulai || '').split(' ')[0];
-                const matchStart = !dateStart || (visitDate && visitDate >= dateStart);
-                const matchEnd = !dateEnd || (visitDate && visitDate <= dateEnd);
-
-                return matchStatus && matchKeyword && matchStart && matchEnd;
+                let matchDate = true;
+                if (dateStart || dateEnd) {
+                    const rowIsoDate = parseVisitorDateOnly(v.waktuMulai);
+                    if (rowIsoDate) {
+                        if (dateStart && rowIsoDate < dateStart) matchDate = false;
+                        if (dateEnd && rowIsoDate > dateEnd) matchDate = false;
+                    }
+                }
+                return matchSearch && matchStatus && matchDate;
             });
-        }
-
-        function clearDateFilter() {
-            document.getElementById('filter-date-start').value = '';
-            document.getElementById('filter-date-end').value = '';
-            renderVisitorTable();
         }
 
         function renderVisitorTable() {
             const tbody = document.getElementById('visitor-table-body');
             const emptyState = document.getElementById('visitor-empty-state');
-            const rowCountEl = document.getElementById('table-row-count');
-            const filtered = getFilteredVisitors();
+            if (!tbody) return;
 
-            rowCountEl.textContent = `${filtered.length} baris data`;
+            const filtered = getFilteredVisitors();
+            document.getElementById('table-row-count').textContent = `${filtered.length} baris data`;
 
             if (filtered.length === 0) {
                 tbody.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 return;
             }
-
             emptyState.classList.add('hidden');
+
             tbody.innerHTML = filtered.map((v, idx) => {
                 const isAktif = v.status === 'Aktif';
-                const isDriveUrl = v.foto && v.foto.startsWith('http');
-                const photoCell = v.foto
-                    ? (isDriveUrl
-                        ? `<a href="${escapeHtml(v.foto)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold hover:bg-blue-100"><i class="fa-brands fa-google-drive"></i> Lihat</a>`
-                        : `<button onclick="openPhotoModal('${v.id}')" class="w-9 h-9 rounded-lg overflow-hidden border border-slate-300 hover:ring-2 hover:ring-sheets-500 transition"><img src="${v.foto}" class="w-full h-full object-cover" alt="Foto"></button>`)
-                    : `<div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center text-xs"><i class="fa-solid fa-user"></i></div>`;
+                const rombonganCount = Math.max(1, parseInt(v.jumlahRombongan, 10) || 1);
+                const hasFoto = Boolean(v.foto);
+                const isDriveLink = hasFoto && v.foto.startsWith('http');
 
-                const kendaraanBadge = v.kendaraan === 'Mobil'
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold"><i class="fa-solid fa-car"></i> Mobil</span>`
-                    : v.kendaraan === 'Motor'
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold"><i class="fa-solid fa-motorcycle"></i> Motor</span>`
-                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium"><i class="fa-solid fa-person-walking"></i> Umum</span>`;
+                let photoHtml = '';
+                if (!hasFoto) {
+                    photoHtml = `<div class="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 mx-auto"><i class="fa-solid fa-user text-xs"></i></div>`;
+                } else if (isDriveLink) {
+                    photoHtml = `<a href="${escapeAttr(v.foto)}" target="_blank" rel="noopener" title="Buka Foto di Google Drive" class="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 hover:bg-blue-100 mx-auto"><i class="fa-brands fa-google-drive text-sm"></i></a>`;
+                } else {
+                    photoHtml = `<img src="${v.foto}" onclick="openPhotoModal('${v.id}')" alt="${escapeHtml(v.nama)}" class="w-9 h-9 rounded-lg object-cover border border-slate-300 cursor-pointer hover:scale-110 transition mx-auto">`;
+                }
+
+                const vehicleIcon = v.kendaraan === 'Motor' ? 'fa-motorcycle' : (v.kendaraan === 'Mobil' ? 'fa-car' : 'fa-person-walking');
 
                 return `
                     <tr class="hover:bg-slate-50/90 transition">
-                        <td class="sheet-cell py-2.5 px-3 text-center font-mono text-slate-400 bg-slate-50/50">${idx + 1}</td>
-                        <td class="sheet-cell py-2.5 px-3">${photoCell}</td>
+                        <td class="sheet-cell py-2.5 px-3 text-center font-mono text-slate-400">${idx + 1}</td>
+                        <td class="sheet-cell py-2.5 px-3 text-center">${photoHtml}</td>
                         <td class="sheet-cell py-2.5 px-3">
-                            <div class="font-bold text-slate-900">${escapeHtml(v.nama)}</div>
+                            <div class="font-bold text-slate-800">${escapeHtml(v.nama)}</div>
                             <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(v.jenisIdentitas)}: ${escapeHtml(v.identitas)}</div>
                         </td>
                         <td class="sheet-cell py-2.5 px-3">
@@ -1755,29 +2069,34 @@
                         </td>
                         <td class="sheet-cell py-2.5 px-3 font-medium text-slate-700">${escapeHtml(v.institusi)}</td>
                         <td class="sheet-cell py-2.5 px-3 text-center">
-                            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold">${v.jumlahRombongan || 1} Org</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                <i class="fa-solid fa-users text-[9px]"></i> ${rombonganCount} Org
+                            </span>
                         </td>
                         <td class="sheet-cell py-2.5 px-3">
-                            <div>${kendaraanBadge}</div>
-                            <div class="font-mono font-bold text-slate-800 mt-1">${escapeHtml(v.plat)}</div>
+                            <span class="inline-flex items-center gap-1 text-slate-700 font-medium">
+                                <i class="fa-solid ${vehicleIcon} text-slate-400"></i> ${escapeHtml(v.kendaraan)}
+                            </span>
+                            <div class="font-mono text-[11px] font-bold text-slate-900 mt-0.5">${escapeHtml(v.plat)}</div>
                         </td>
                         <td class="sheet-cell py-2.5 px-3 text-slate-700">${escapeHtml(v.tujuan)}</td>
                         <td class="sheet-cell py-2.5 px-3 font-mono text-[11px] text-slate-700 whitespace-nowrap">${escapeHtml(v.waktuMulai)}</td>
                         <td class="sheet-cell py-2.5 px-3 font-mono text-[11px] whitespace-nowrap ${v.waktuSelesai ? 'text-slate-700' : 'text-amber-600 italic'}">
-                            ${v.waktuSelesai || 'Belum Check-Out'}
+                            ${v.waktuSelesai ? escapeHtml(v.waktuSelesai) : 'Masih di lokasi'}
                         </td>
                         <td class="sheet-cell py-2.5 px-3 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
-                                ${isAktif
-                                    ? `<button onclick="checkoutVisitor('${v.id}')" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-[11px] transition shadow-2xs flex items-center gap-1" title="Catat Waktu Selesai Kunjungan">
+                                ${isAktif ? `
+                                    <button onclick="checkoutVisitor('${v.id}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-[11px] transition shadow-xs flex items-center gap-1" title="Catat Waktu Selesai / Check-Out">
                                         <i class="fa-solid fa-right-from-bracket"></i> Check-Out
-                                       </button>`
-                                    : `<span class="px-2.5 py-1 rounded-full bg-sheets-50 text-sheets-700 border border-sheets-200 font-bold text-[11px]">
+                                    </button>
+                                ` : `
+                                    <span class="px-2.5 py-1 bg-sheets-50 text-sheets-700 border border-sheets-200 font-bold rounded-lg text-[11px] inline-flex items-center gap-1">
                                         <i class="fa-solid fa-check"></i> Selesai
-                                       </span>`
-                                }
-                                <button onclick="sendWhatsAppReceipt('${v.id}')" class="p-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-lg transition" title="Kirim Bukti Kunjungan via WhatsApp">
-                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                    </span>
+                                `}
+                                <button onclick="sendWhatsAppReceipt('${v.id}')" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-lg text-[11px] transition flex items-center gap-1" title="Kirim Bukti Kunjungan & Foto via WhatsApp">
+                                    <i class="fa-brands fa-whatsapp"></i> Kirim WA
                                 </button>
                             </div>
                         </td>
@@ -1790,14 +2109,36 @@
             const idx = visitors.findIndex(v => v.id === id);
             if (idx === -1) return;
 
-            const waktuSelesai = getFormattedTimestamp();
-            visitors[idx].waktuSelesai = waktuSelesai;
+            visitors[idx].waktuSelesai = formatTimestamp(new Date());
             visitors[idx].status = 'Selesai';
-
             saveToStorage();
             refreshUI();
+
             syncToGoogleSheets('CHECK_OUT', visitors[idx]);
-            showToast(`Check-Out berhasil untuk ${visitors[idx].nama} pada ${waktuSelesai}.`, 'success');
+            showToast(`Check-Out selesai untuk ${visitors[idx].nama}.`, 'success');
+        }
+
+        async function copyPhotoToClipboard(dataUrl) {
+            if (!dataUrl || !dataUrl.startsWith('data:image') || !navigator.clipboard || !window.ClipboardItem) {
+                return false;
+            }
+            try {
+                const img = new Image();
+                img.src = dataUrl;
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                });
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                canvas.getContext('2d').drawImage(img, 0, 0);
+                const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+                return true;
+            } catch (err) {
+                return false;
+            }
         }
 
         async function sendWhatsAppReceipt(id) {
@@ -1806,82 +2147,52 @@
 
             let phone = v.kontak.replace(/\D/g, '');
             if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+            const rombonganCount = Math.max(1, parseInt(v.jumlahRombongan, 10) || 1);
 
-            const isDriveUrl = v.foto && v.foto.startsWith('http');
-            const fotoLine = isDriveUrl ? `%0A• Foto Pengunjung: ${encodeURIComponent(v.foto)}` : '';
-
-            // Salin foto base64 ke clipboard jika ada agar resepsionis bisa langsung Ctrl+V di WhatsApp Web
-            if (v.foto && v.foto.startsWith('data:image') && navigator.clipboard && window.ClipboardItem) {
-                try {
-                    const res = await fetch(v.foto);
-                    const blob = await res.blob();
-                    await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
-                    showToast('Foto pengunjung disalin ke Clipboard! Tekan Ctrl+V di chat WhatsApp untuk melampirkan foto.', 'info');
-                } catch (err) {
-                    console.warn('Clipboard image copy skipped:', err);
+            let photoSection = '';
+            if (v.foto && v.foto.startsWith('http')) {
+                photoSection = `*Foto Pengunjung:* ${v.foto}\n`;
+            } else if (v.foto && v.foto.startsWith('data:image')) {
+                const copied = await copyPhotoToClipboard(v.foto);
+                if (copied) {
+                    showToast('Foto pengunjung disalin ke clipboard! Tekan Ctrl+V di chat WA untuk melampirkan foto.', 'info');
                 }
             }
 
-            const pesan = `*BUKTI REGISTRASI KUNJUNGAN*%0A*PT PLN (Persero) UPDL Banjarbaru*%0A%0A` +
-                `Halo *${v.nama}*, data kunjungan Anda telah tercatat:%0A` +
-                `• ID Kunjungan: ${v.id}%0A` +
-                `• Institusi: ${v.institusi}%0A` +
-                `• Jumlah Rombongan: ${v.jumlahRombongan || 1} Orang%0A` +
-                `• Tujuan: ${v.tujuan}%0A` +
-                `• Kendaraan: ${v.kendaraan} (${v.plat})%0A` +
-                `• Waktu Masuk: ${v.waktuMulai}%0A` +
-                `• Status: ${v.status}${fotoLine}%0A%0A` +
-                `Terima kasih atas kunjungan Anda. Selalu utamakan keselamatan kerja (K3).`;
+            const msg =
+`*BUKTI KUNJUNGAN TAMU*
+*PT PLN (Persero) UPDL Banjarbaru*
 
-            window.open(`https://wa.me/${phone}?text=${pesan}`, '_blank');
+Nama: *${v.nama}*
+Institusi: ${v.institusi}
+Jumlah Rombongan: ${rombonganCount} Orang
+Kendaraan: ${v.kendaraan} (${v.plat})
+Tujuan: ${v.tujuan}
+Waktu Check-In: ${v.waktuMulai}
+Waktu Check-Out: ${v.waktuSelesai || 'Masih Berkunjung'}
+Status: *${v.status}*
+${photoSection}
+Terima kasih atas kunjungan Anda.`;
+
+            const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
         }
 
-        function exportToCSV() {
-            const dataToExport = getFilteredVisitors();
-            if (dataToExport.length === 0) {
-                showToast('Tidak ada data untuk diexport pada filter saat ini.', 'error');
-                return;
-            }
-
-            const headers = ['ID Kunjungan', 'Nama Pengunjung', 'Jenis Identitas', 'Nomor Identitas', 'Nomor Kontak', 'Email', 'Asal Institusi', 'Jumlah Rombongan', 'Jenis Kendaraan', 'Nomor Plat', 'Tujuan Kunjungan', 'Waktu Mulai', 'Waktu Selesai', 'Status'];
-            const rows = dataToExport.map(v => [
-                v.id, v.nama, v.jenisIdentitas, `'${v.identitas}`, `'${v.kontak}`, v.email,
-                v.institusi, v.jumlahRombongan || 1, v.kendaraan, v.plat, v.tujuan, v.waktuMulai, v.waktuSelesai || '-', v.status
-            ]);
-
-            const csvContent = 'data:text/csv;charset=utf-8,' +
-                [headers, ...rows].map(e => e.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-
-            const encodedUri = encodeURI(csvContent);
-            const link = document.createElement('a');
-            link.setAttribute('href', encodedUri);
-
-            const dateStart = document.getElementById('filter-date-start')?.value || '';
-            const dateEnd = document.getElementById('filter-date-end')?.value || '';
-            const periodSuffix = (dateStart || dateEnd) ? `_${dateStart || 'awal'}_sd_${dateEnd || 'akhir'}` : `_${new Date().toISOString().slice(0, 10)}`;
-
-            link.setAttribute('download', `Data_Pengunjung_UPDL_Banjarbaru${periodSuffix}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast(`Berhasil mengunduh ${dataToExport.length} data pengunjung (CSV).`, 'success');
-        }
-
-        // --- 8. MASTER DATA CRUD, EXCEL TEMPLATE & IMPORT ---
+        // --- 7. MASTER DATA MANAGEMENT & EXCEL IMPORT/EXPORT ---
         function renderMasterTables() {
             const instBody = document.getElementById('master-table-institusi');
             const instCount = document.getElementById('master-count-institusi');
-            if (instBody && instCount) {
-                instCount.textContent = `${institutions.length} Data`;
+            if (instCount) instCount.textContent = `${institutions.length} Data`;
+            if (instBody) {
                 instBody.innerHTML = institutions.map((item, idx) => `
-                    <tr class="hover:bg-blue-50/40 transition">
-                        <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400 bg-slate-50/50">${idx + 1}</td>
+                    <tr class="hover:bg-slate-50">
+                        <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400">${idx + 1}</td>
                         <td class="sheet-cell py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(item.nama)}</td>
                         <td class="sheet-cell py-2.5 px-4">
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(item.kategori || 'Umum / Pribadi')}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700">${escapeHtml(item.kategori)}</span>
                         </td>
                         <td class="sheet-cell py-2.5 px-4 text-center">
-                            <button onclick="deleteMasterInstitusi('${escapeHtml(item.id)}')" class="text-slate-400 hover:text-red-600 p-1 rounded transition" title="Hapus Institusi">
+                            <button onclick="deleteMasterItem('institusi', '${item.id}')" class="text-slate-400 hover:text-red-600 p-1 transition" title="Hapus">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -1889,19 +2200,19 @@
                 `).join('');
             }
 
-            const purpBody = document.getElementById('master-table-tujuan');
-            const purpCount = document.getElementById('master-count-tujuan');
-            if (purpBody && purpCount) {
-                purpCount.textContent = `${purposes.length} Data`;
-                purpBody.innerHTML = purposes.map((item, idx) => `
-                    <tr class="hover:bg-purple-50/40 transition">
-                        <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400 bg-slate-50/50">${idx + 1}</td>
+            const tujBody = document.getElementById('master-table-tujuan');
+            const tujCount = document.getElementById('master-count-tujuan');
+            if (tujCount) tujCount.textContent = `${purposes.length} Data`;
+            if (tujBody) {
+                tujBody.innerHTML = purposes.map((item, idx) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400">${idx + 1}</td>
                         <td class="sheet-cell py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(item.nama)}</td>
                         <td class="sheet-cell py-2.5 px-4">
-                            <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100 text-[11px] font-medium">${escapeHtml(item.divisi || 'Umum')}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 text-purple-700">${escapeHtml(item.divisi || 'Umum')}</span>
                         </td>
                         <td class="sheet-cell py-2.5 px-4 text-center">
-                            <button onclick="deleteMasterTujuan('${escapeHtml(item.id)}')" class="text-slate-400 hover:text-red-600 p-1 rounded transition" title="Hapus Tujuan">
+                            <button onclick="deleteMasterItem('tujuan', '${item.id}')" class="text-slate-400 hover:text-red-600 p-1 transition" title="Hapus">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -1911,28 +2222,25 @@
 
             const userBody = document.getElementById('master-table-user');
             const userCount = document.getElementById('master-count-user');
-            if (userBody && userCount) {
-                userCount.textContent = `${users.length} User`;
+            if (userCount) userCount.textContent = `${users.length} User`;
+            if (userBody) {
                 userBody.innerHTML = users.map((u, idx) => {
-                    const isPwdShown = !!visiblePasswords[u.id];
-                    const maskedPwd = isPwdShown ? escapeHtml(u.password) : '•'.repeat(Math.max(6, String(u.password || '').length));
-                    const menuBadges = (Array.isArray(u.menus) ? u.menus : []).map(m =>
-                        `<span class="inline-block px-2 py-0.5 mr-1 mb-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">${escapeHtml(m)}</span>`
+                    const badges = (Array.isArray(u.menus) ? u.menus : []).map(m =>
+                        `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 mr-1 mb-1">${escapeHtml(m)}</span>`
                     ).join('');
-
                     return `
-                        <tr class="hover:bg-amber-50/40 transition">
-                            <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400 bg-slate-50/50">${idx + 1}</td>
+                        <tr class="hover:bg-slate-50">
+                            <td class="sheet-cell py-2.5 px-4 text-center font-mono text-slate-400">${idx + 1}</td>
                             <td class="sheet-cell py-2.5 px-4 font-bold text-slate-800">${escapeHtml(u.username)}</td>
-                            <td class="sheet-cell py-2.5 px-4 font-mono text-slate-700 whitespace-nowrap">
-                                <span>${maskedPwd}</span>
-                                <button type="button" onclick="toggleRowPasswordVisibility('${escapeHtml(u.id)}')" class="ml-2 text-slate-400 hover:text-slate-700" title="Tampilkan / Sembunyikan Password">
-                                    <i class="fa-regular ${isPwdShown ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                            <td class="sheet-cell py-2.5 px-4 font-mono text-slate-600">
+                                <span id="pwd-mask-${u.id}" data-pwd="${escapeAttr(u.password)}" data-shown="0">••••••</span>
+                                <button type="button" onclick="toggleRowPwd('${u.id}')" class="ml-1.5 text-slate-400 hover:text-slate-700" title="Intip Password">
+                                    <i class="fa-regular fa-eye text-[11px]"></i>
                                 </button>
                             </td>
-                            <td class="sheet-cell py-2.5 px-4">${menuBadges || '<span class="text-slate-400">-</span>'}</td>
+                            <td class="sheet-cell py-2.5 px-4">${badges || '<span class="text-slate-400 italic">Tidak ada menu</span>'}</td>
                             <td class="sheet-cell py-2.5 px-4 text-center">
-                                <button onclick="deleteMasterUser('${escapeHtml(u.id)}')" class="text-slate-400 hover:text-red-600 p-1 rounded transition" title="Hapus User">
+                                <button onclick="deleteMasterUser('${u.id}')" class="text-slate-400 hover:text-red-600 p-1 transition" title="Hapus User">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </td>
@@ -1948,28 +2256,17 @@
             const kategori = document.getElementById('master-inst-kategori').value;
             if (!nama) return;
 
-            const exists = institutions.find(i => i.nama.toLowerCase() === nama.toLowerCase());
-            if (exists) {
-                showToast('Nama institusi tersebut sudah ada di Master Institusi.', 'error');
+            if (institutions.some(i => i.nama.toLowerCase() === nama.toLowerCase())) {
+                showToast('Nama institusi tersebut sudah terdaftar!', 'error');
                 return;
             }
-
             const newItem = { id: 'INST-' + Date.now(), nama, kategori };
-            institutions = [newItem, ...institutions];
+            institutions.unshift(newItem);
             saveToStorage();
             refreshUI();
             syncToGoogleSheets('ADD_INSTITUSI', newItem);
-            e.target.reset();
-            showToast(`"${nama}" berhasil ditambahkan ke Master Institusi.`, 'success');
-        }
-
-        function deleteMasterInstitusi(id) {
-            const target = institutions.find(i => i.id === id);
-            institutions = institutions.filter(i => i.id !== id);
-            saveToStorage();
-            refreshUI();
-            if (target) syncToGoogleSheets('DELETE_INSTITUSI', target);
-            showToast('Data institusi dihapus.', 'info');
+            document.getElementById('master-inst-nama').value = '';
+            showToast('Institusi baru berhasil ditambahkan.', 'success');
         }
 
         function handleMasterAddTujuan(e) {
@@ -1978,50 +2275,62 @@
             const divisi = document.getElementById('master-tujuan-divisi').value.trim() || 'Umum';
             if (!nama) return;
 
-            const exists = purposes.find(p =>
-                p.nama.toLowerCase() === nama.toLowerCase() &&
-                (p.divisi || 'Umum').toLowerCase() === divisi.toLowerCase()
+            const isDuplicate = purposes.some(
+                p => p.nama.toLowerCase() === nama.toLowerCase() &&
+                     (p.divisi || 'Umum').toLowerCase() === divisi.toLowerCase()
             );
-            if (exists) {
-                showToast(`Tujuan "${nama}" untuk divisi "${divisi}" sudah terdaftar.`, 'error');
+            if (isDuplicate) {
+                showToast('Kombinasi tujuan kunjungan & divisi tersebut sudah terdaftar!', 'error');
                 return;
             }
-
             const newItem = { id: 'TUJ-' + Date.now(), nama, divisi };
-            purposes = [newItem, ...purposes];
+            purposes.unshift(newItem);
             saveToStorage();
             refreshUI();
             syncToGoogleSheets('ADD_TUJUAN', newItem);
-            e.target.reset();
-            showToast(`"${nama}" (Divisi: ${divisi}) berhasil ditambahkan ke Master Tujuan.`, 'success');
+            document.getElementById('master-tujuan-nama').value = '';
+            document.getElementById('master-tujuan-divisi').value = '';
+            showToast('Tujuan kunjungan baru berhasil ditambahkan.', 'success');
         }
 
-        function deleteMasterTujuan(id) {
-            const target = purposes.find(p => p.id === id);
-            purposes = purposes.filter(p => p.id !== id);
+        function deleteMasterItem(type, id) {
+            if (type === 'institusi') {
+                const target = institutions.find(i => i.id === id);
+                institutions = institutions.filter(i => i.id !== id);
+                if (target) syncToGoogleSheets('DELETE_INSTITUSI', target);
+            } else {
+                const target = purposes.find(p => p.id === id);
+                purposes = purposes.filter(p => p.id !== id);
+                if (target) syncToGoogleSheets('DELETE_TUJUAN', target);
+            }
             saveToStorage();
             refreshUI();
-            if (target) syncToGoogleSheets('DELETE_TUJUAN', target);
-            showToast('Data tujuan dihapus.', 'info');
+            showToast('Data master berhasil dihapus.', 'info');
         }
 
-        // --- MASTER USER CRUD & ACCESS CONTROL ---
         function toggleFormPasswordVisibility() {
-            const pwdInput = document.getElementById('master-user-password');
+            const inp = document.getElementById('master-user-password');
             const icon = document.getElementById('icon-form-pwd');
-            if (!pwdInput || !icon) return;
-            if (pwdInput.type === 'password') {
-                pwdInput.type = 'text';
+            if (!inp || !icon) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
                 icon.classList.replace('fa-eye', 'fa-eye-slash');
             } else {
-                pwdInput.type = 'password';
+                inp.type = 'password';
                 icon.classList.replace('fa-eye-slash', 'fa-eye');
             }
         }
 
-        function toggleRowPasswordVisibility(userId) {
-            visiblePasswords[userId] = !visiblePasswords[userId];
-            renderMasterTables();
+        function toggleRowPwd(id) {
+            const span = document.getElementById('pwd-mask-' + id);
+            if (!span) return;
+            if (span.dataset.shown === '1') {
+                span.textContent = '••••••';
+                span.dataset.shown = '0';
+            } else {
+                span.textContent = span.dataset.pwd;
+                span.dataset.shown = '1';
+            }
         }
 
         function handleMasterAddUser(e) {
@@ -2030,15 +2339,16 @@
             const password = document.getElementById('master-user-password').value.trim();
             const checkedMenus = Array.from(document.querySelectorAll('input[name="user-menu-access"]:checked')).map(cb => cb.value);
 
-            if (!username || !password) return;
-            if (checkedMenus.length === 0) {
-                showToast('Pilih minimal satu menu yang dapat diakses user!', 'error');
+            if (!username || !password) {
+                showToast('Username dan password wajib diisi!', 'error');
                 return;
             }
-
-            const exists = users.find(u => u.username.toLowerCase() === username.toLowerCase());
-            if (exists) {
-                showToast(`User "${username}" sudah terdaftar di Master User.`, 'error');
+            if (checkedMenus.length === 0) {
+                showToast('Pilih minimal 1 menu yang dapat diakses oleh user!', 'error');
+                return;
+            }
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showToast(`Username "${username}" sudah terdaftar!`, 'error');
                 return;
             }
 
@@ -2048,123 +2358,40 @@
                 password,
                 menus: checkedMenus
             };
-            users = [newUser, ...users];
+            users.unshift(newUser);
             saveToStorage();
             refreshUI();
             syncToGoogleSheets('ADD_USER', newUser);
-            e.target.reset();
-            showToast(`User "${username}" berhasil disimpan ke Sheet "Master User".`, 'success');
+
+            document.getElementById('master-user-username').value = '';
+            document.getElementById('master-user-password').value = '';
+            showToast(`User "${username}" berhasil ditambahkan ke Master User.`, 'success');
         }
 
-        function deleteMasterUser(id) {
-            if (users.length <= 1) {
-                showToast('Minimal harus tersisa 1 akun user di sistem.', 'error');
-                return;
-            }
-            const target = users.find(u => u.id === id);
-            if (!target) return;
-            users = users.filter(u => u.id !== id);
-            if (activeUser && activeUser.id === id) {
-                activeUser = users[0];
-            }
-            saveToStorage();
-            refreshUI();
-            syncToGoogleSheets('DELETE_USER', target);
-            showToast(`User "${target.username}" dihapus dari Master User.`, 'info');
-        }
-
-        function applyUserPermissions() {
-            if (!activeUser && users.length > 0) {
-                activeUser = users[0];
-            }
-            const syncedUser = activeUser ? users.find(u => u.username.toLowerCase() === activeUser.username.toLowerCase()) : null;
-            if (syncedUser) activeUser = syncedUser;
-
-            const headerUserEl = document.getElementById('header-active-username');
-            if (headerUserEl && activeUser) {
-                headerUserEl.textContent = activeUser.username;
-            }
-
-            const allowedMenus = (activeUser && Array.isArray(activeUser.menus)) ? activeUser.menus : Object.keys(MENU_TAB_MAP);
-            let firstAllowedView = null;
-            let activeViewStillAllowed = false;
-
-            Object.entries(MENU_TAB_MAP).forEach(([menuLabel, info]) => {
-                const btn = document.getElementById(info.tabId);
-                const section = document.getElementById(`view-${info.viewName}`);
-                const isAllowed = allowedMenus.includes(menuLabel);
-
-                if (btn) {
-                    if (isAllowed) btn.classList.remove('hidden');
-                    else btn.classList.add('hidden');
-                }
-                if (isAllowed && !firstAllowedView) {
-                    firstAllowedView = info.viewName;
-                }
-                if (isAllowed && section && !section.classList.contains('hidden')) {
-                    activeViewStillAllowed = true;
-                }
-            });
-
-            if (!activeViewStillAllowed && firstAllowedView) {
-                switchTab(firstAllowedView);
-            }
-        }
-
-        function openLoginModal() {
-            document.getElementById('login-username-input').value = '';
-            document.getElementById('login-password-input').value = '';
-            document.getElementById('login-modal').classList.remove('hidden');
-        }
-
-        function closeLoginModal() {
-            document.getElementById('login-modal').classList.add('hidden');
-        }
-
-        function handleUserLogin(e) {
-            e.preventDefault();
-            const uname = document.getElementById('login-username-input').value.trim();
-            const pwd = document.getElementById('login-password-input').value.trim();
-
-            const matched = users.find(u => u.username.toLowerCase() === uname.toLowerCase() && String(u.password) === pwd);
-            if (!matched) {
-                showToast('Username atau password tidak sesuai dengan Data Master User!', 'error');
-                return;
-            }
-
-            activeUser = matched;
-            saveToStorage();
-            applyUserPermissions();
-            closeLoginModal();
-            showToast(`Berhasil masuk sebagai "${matched.username}".`, 'success');
-        }
-
-        // Download Format Excel (.xlsx) menggunakan SheetJS
         function downloadExcelTemplate(type) {
             if (typeof XLSX === 'undefined') {
-                showToast('Library Excel sedang dimuat, silakan coba sesaat lagi.', 'error');
+                showToast('Library Excel belum termuat, pastikan koneksi internet aktif.', 'error');
                 return;
             }
-
             const wb = XLSX.utils.book_new();
             if (type === 'institusi') {
-                const sampleData = [
-                    { 'Nama Institusi': 'PT PLN (Persero) UPDL Makassar', 'Kategori': 'Internal PLN Group' },
-                    { 'Nama Institusi': 'CV Karya Mandiri Banua', 'Kategori': 'Vendor / Mitra Kerja' },
-                    { 'Nama Institusi': 'Politeknik Negeri Banjarmasin', 'Kategori': 'Akademisi / Mahasiswa' }
+                const sampleRows = [
+                    { 'Nama Institusi': 'PT PLN (Persero) UPDL Banjarbaru', 'Kategori': 'Internal PLN Group' },
+                    { 'Nama Institusi': 'PT Mitra Karya Energi', 'Kategori': 'Vendor / Mitra Kerja' },
+                    { 'Nama Institusi': 'Dinas Lingkungan Hidup Kota Banjarbaru', 'Kategori': 'Instansi Pemerintah' }
                 ];
-                const ws = XLSX.utils.json_to_sheet(sampleData);
+                const ws = XLSX.utils.json_to_sheet(sampleRows);
                 ws['!cols'] = [{ wch: 42 }, { wch: 26 }];
                 XLSX.utils.book_append_sheet(wb, ws, 'Master Institusi');
                 XLSX.writeFile(wb, 'Format_Import_Master_Institusi_VMS.xlsx');
                 showToast('Template Excel Master Institusi berhasil diunduh.', 'success');
-            } else if (type === 'tujuan') {
-                const sampleData = [
+            } else {
+                const sampleRows = [
                     { 'Tujuan Kunjungan': 'Rapat Evaluasi Kinerja', 'Divisi Terkait': 'Manajemen' },
-                    { 'Tujuan Kunjungan': 'Rapat Evaluasi Kinerja', 'Divisi Terkait': 'Akademik & Pembelajaran' },
-                    { 'Tujuan Kunjungan': 'Pengecekan Instalasi Listrik', 'Divisi Terkait': 'Fasilitas & Umum' }
+                    { 'Tujuan Kunjungan': 'Inspeksi K3 & Lingkungan', 'Divisi Terkait': 'K3L & Keamanan' },
+                    { 'Tujuan Kunjungan': 'Pelatihan Sertifikasi Teknis', 'Divisi Terkait': 'Akademik & Pembelajaran' }
                 ];
-                const ws = XLSX.utils.json_to_sheet(sampleData);
+                const ws = XLSX.utils.json_to_sheet(sampleRows);
                 ws['!cols'] = [{ wch: 38 }, { wch: 28 }];
                 XLSX.utils.book_append_sheet(wb, ws, 'Master Tujuan');
                 XLSX.writeFile(wb, 'Format_Import_Master_Tujuan_VMS.xlsx');
@@ -2172,13 +2399,12 @@
             }
         }
 
-        // Import Data dari File Excel (.xlsx / .xls / .csv)
         function handleExcelImport(event, type) {
             const file = event.target.files[0];
             if (!file) return;
 
             if (typeof XLSX === 'undefined') {
-                showToast('Library Excel belum siap, periksa koneksi internet.', 'error');
+                showToast('Library Excel belum siap. Muat ulang halaman dan coba lagi.', 'error');
                 event.target.value = '';
                 return;
             }
@@ -2192,7 +2418,7 @@
                     const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
                     if (!rows || rows.length === 0) {
-                        showToast('File Excel kosong atau format kolom tidak sesuai.', 'error');
+                        showToast('File Excel kosong atau format kolom tidak terbaca.', 'error');
                         return;
                     }
 
@@ -2202,21 +2428,19 @@
 
                     if (type === 'institusi') {
                         rows.forEach((row, idx) => {
-                            const rawNama = String(row['Nama Institusi'] || row['nama'] || row['Institusi'] || Object.values(row)[0] || '').trim();
-                            const rawKategori = String(row['Kategori'] || row['kategori'] || Object.values(row)[1] || 'Umum / Pribadi').trim() || 'Umum / Pribadi';
+                            const rawNama = row['Nama Institusi'] || row['nama_institusi'] || row['Institusi'] || row['Nama'] || Object.values(row)[0];
+                            const rawKat = row['Kategori'] || row['kategori'] || Object.values(row)[1] || 'Umum / Pribadi';
+                            const nama = String(rawNama || '').trim();
+                            const kategori = String(rawKat || 'Umum / Pribadi').trim() || 'Umum / Pribadi';
 
-                            if (!rawNama) return;
-                            const exists = institutions.some(i => i.nama.toLowerCase() === rawNama.toLowerCase());
+                            if (!nama) return;
+                            const exists = institutions.some(i => i.nama.toLowerCase() === nama.toLowerCase());
                             if (exists) {
                                 skippedCount++;
                             } else {
-                                const newItem = {
-                                    id: 'INST-' + Date.now() + '-' + idx,
-                                    nama: rawNama,
-                                    kategori: rawKategori
-                                };
-                                institutions.unshift(newItem);
-                                newlyAddedItems.push(newItem);
+                                const item = { id: 'INST-' + Date.now() + '-' + idx, nama, kategori };
+                                institutions.unshift(item);
+                                newlyAddedItems.push(item);
                                 addedCount++;
                             }
                         });
@@ -2226,27 +2450,25 @@
                             refreshUI();
                             syncToGoogleSheets('IMPORT_INSTITUSI', newlyAddedItems);
                         }
-                        showToast(`Import selesai: ${addedCount} institusi baru ditambahkan${skippedCount > 0 ? `, ${skippedCount} duplikat dilewati` : ''}.`, addedCount > 0 ? 'success' : 'info');
-                    } else if (type === 'tujuan') {
+                        showToast(`Import selesai: ${addedCount} institusi baru masuk, ${skippedCount} duplikat dilewati.`, addedCount > 0 ? 'success' : 'info');
+                    } else {
                         rows.forEach((row, idx) => {
-                            const rawNama = String(row['Tujuan Kunjungan'] || row['Tujuan'] || row['nama'] || Object.values(row)[0] || '').trim();
-                            const rawDivisi = String(row['Divisi Terkait'] || row['Divisi'] || row['divisi'] || Object.values(row)[1] || 'Umum').trim() || 'Umum';
+                            const rawTujuan = row['Tujuan Kunjungan'] || row['tujuan_kunjungan'] || row['Tujuan'] || row['Nama'] || Object.values(row)[0];
+                            const rawDivisi = row['Divisi Terkait'] || row['divisi_terkait'] || row['Divisi'] || Object.values(row)[1] || 'Umum';
+                            const nama = String(rawTujuan || '').trim();
+                            const divisi = String(rawDivisi || 'Umum').trim() || 'Umum';
 
-                            if (!rawNama) return;
-                            const exists = purposes.some(p =>
-                                p.nama.toLowerCase() === rawNama.toLowerCase() &&
-                                (p.divisi || 'Umum').toLowerCase() === rawDivisi.toLowerCase()
+                            if (!nama) return;
+                            const exists = purposes.some(
+                                p => p.nama.toLowerCase() === nama.toLowerCase() &&
+                                     (p.divisi || 'Umum').toLowerCase() === divisi.toLowerCase()
                             );
                             if (exists) {
                                 skippedCount++;
                             } else {
-                                const newItem = {
-                                    id: 'TUJ-' + Date.now() + '-' + idx,
-                                    nama: rawNama,
-                                    divisi: rawDivisi
-                                };
-                                purposes.unshift(newItem);
-                                newlyAddedItems.push(newItem);
+                                const item = { id: 'TUJ-' + Date.now() + '-' + idx, nama, divisi };
+                                purposes.unshift(item);
+                                newlyAddedItems.push(item);
                                 addedCount++;
                             }
                         });
@@ -2256,11 +2478,10 @@
                             refreshUI();
                             syncToGoogleSheets('IMPORT_TUJUAN', newlyAddedItems);
                         }
-                        showToast(`Import selesai: ${addedCount} tujuan baru ditambahkan${skippedCount > 0 ? `, ${skippedCount} duplikat dilewati` : ''}.`, addedCount > 0 ? 'success' : 'info');
+                        showToast(`Import selesai: ${addedCount} tujuan baru masuk, ${skippedCount} duplikat dilewati.`, addedCount > 0 ? 'success' : 'info');
                     }
                 } catch (err) {
-                    console.error('Excel import error:', err);
-                    showToast('Gagal membaca file Excel. Pastikan format sesuai template (.xlsx).', 'error');
+                    showToast('Gagal membaca file Excel: ' + err.message, 'error');
                 } finally {
                     event.target.value = '';
                 }
@@ -2268,39 +2489,75 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // --- 9. STATS & KPI ---
+        // --- 8. KPI STATS & CSV EXPORT ---
         function updateStats() {
-            const todayStr = new Date().toISOString().slice(0, 10);
-            const todayVisitors = visitors.filter(v => v.waktuMulai && v.waktuMulai.startsWith(todayStr));
-            const todayTotalPersonel = todayVisitors.reduce((sum, v) => sum + (parseInt(v.jumlahRombongan, 10) || 1), 0);
+            const pad = (n) => String(n).padStart(2, '0');
+            const now = new Date();
+            const todayPrefix = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
 
-            const activeVisitors = visitors.filter(v => v.status === 'Aktif');
-            const activePersonel = activeVisitors.reduce((sum, v) => sum + (parseInt(v.jumlahRombongan, 10) || 1), 0);
+            const todayList = visitors.filter(v => (v.waktuMulai || '').startsWith(todayPrefix));
+            const todayPersonCount = todayList.reduce((acc, v) => acc + (Math.max(1, parseInt(v.jumlahRombongan, 10) || 1)), 0);
 
-            const activeMotor = activeVisitors.filter(v => v.kendaraan === 'Motor').length;
-            const activeMobil = activeVisitors.filter(v => v.kendaraan === 'Mobil').length;
-            const totalActiveVehicles = activeMotor + activeMobil;
+            const activeList = visitors.filter(v => v.status === 'Aktif');
+            const activePersonCount = activeList.reduce((acc, v) => acc + (Math.max(1, parseInt(v.jumlahRombongan, 10) || 1)), 0);
+
+            const activeMotors = activeList.filter(v => v.kendaraan === 'Motor').length;
+            const activeCars = activeList.filter(v => v.kendaraan === 'Mobil').length;
+            const activeVehiclesTotal = activeMotors + activeCars;
 
             const completedCount = visitors.filter(v => v.status === 'Selesai').length;
 
-            document.getElementById('stat-total-today').textContent = todayTotalPersonel;
-            document.getElementById('stat-total-today-sub').textContent = `${todayVisitors.length} registrasi kunjungan`;
+            document.getElementById('stat-total-today').textContent = todayPersonCount;
+            document.getElementById('stat-total-today-sub').textContent = `${todayList.length} registrasi kunjungan`;
 
-            document.getElementById('stat-active-now').textContent = activePersonel;
-            document.getElementById('stat-active-now-sub').textContent = `${activeVisitors.length} rombongan aktif`;
+            document.getElementById('stat-active-now').textContent = activePersonCount;
+            document.getElementById('stat-active-now-sub').textContent = `${activeList.length} rombongan aktif`;
 
-            document.getElementById('stat-vehicles-now').textContent = totalActiveVehicles;
-            document.getElementById('stat-vehicles-sub').textContent = `${activeMotor} Motor • ${activeMobil} Mobil`;
+            document.getElementById('stat-vehicles-now').textContent = activeVehiclesTotal;
+            document.getElementById('stat-vehicles-sub').textContent = `${activeMotors} Motor • ${activeCars} Mobil`;
 
             document.getElementById('stat-completed').textContent = completedCount;
-            document.getElementById('badge-active-count').textContent = activeVisitors.length;
+            document.getElementById('badge-active-count').textContent = activeList.length;
         }
 
-        // --- 10. MODALS & GOOGLE SHEETS TWO-WAY SYNC ---
+        function exportToCSV() {
+            const dataToExport = getFilteredVisitors();
+            if (dataToExport.length === 0) {
+                showToast('Tidak ada data pada filter saat ini untuk diekspor.', 'error');
+                return;
+            }
+            const headers = [
+                'ID', 'Nama Pengunjung', 'Jenis Identitas', 'Nomor Identitas',
+                'Nomor Kontak', 'Email', 'Asal Institusi', 'Jumlah Rombongan', 'Jenis Kendaraan',
+                'Nomor Plat', 'Tujuan Kunjungan', 'Waktu Mulai', 'Waktu Selesai', 'Status'
+            ];
+            const rows = dataToExport.map(v => [
+                v.id, v.nama, v.jenisIdentitas, `'${v.identitas}`,
+                `'${v.kontak}`, v.email, v.institusi, Math.max(1, parseInt(v.jumlahRombongan, 10) || 1), v.kendaraan,
+                v.plat, v.tujuan, v.waktuMulai, v.waktuSelesai || '-', v.status
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+
+            const dateStart = document.getElementById('filter-date-start')?.value || '';
+            const dateEnd = document.getElementById('filter-date-end')?.value || '';
+            const periodLabel = (dateStart || dateEnd) ? `_${dateStart || 'awal'}_sd_${dateEnd || 'akhir'}` : '';
+            link.setAttribute('download', `Data_Pengunjung_UPDL_Banjarbaru${periodLabel}_${new Date().toISOString().slice(0,10)}.csv`);
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`${dataToExport.length} data pengunjung berhasil diunduh (CSV).`, 'success');
+        }
+
+        // --- 9. MODALS & GOOGLE SHEETS TWO-WAY SYNC ---
         function openPhotoModal(id) {
             const v = visitors.find(item => item.id === id);
             if (!v || !v.foto) return;
-            document.getElementById('modal-photo-title').textContent = `Foto Pengunjung: ${v.nama} (${v.institusi})`;
+            document.getElementById('modal-photo-title').textContent = `${v.nama} — ${v.institusi}`;
             document.getElementById('modal-photo-img').src = v.foto;
             document.getElementById('photo-modal').classList.remove('hidden');
         }
@@ -2326,143 +2583,9 @@
                 fetchFromGoogleSheets(true);
             } else {
                 localStorage.removeItem(STORAGE_KEYS.WEBHOOK);
-                isDbSynced = false;
-                setDbStatusBadge(false, false);
+                setDbStatusBadge(false);
                 closeSettingsModal();
-                showToast('URL Webhook dihapus, kembali ke mode penyimpanan lokal.', 'info');
-            }
-        }
-
-        function setDbStatusBadge(synced, isLoading = false) {
-            isDbSynced = synced;
-            const badge = document.getElementById('db-status-badge');
-            const instPill = document.getElementById('institusi-sync-pill');
-            const purpPill = document.getElementById('tujuan-sync-pill');
-
-            if (isLoading) {
-                if (badge) {
-                    badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
-                    badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sinkronisasi...`;
-                }
-                if (instPill) {
-                    instPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700';
-                    instPill.textContent = 'Memuat DB...';
-                }
-                if (purpPill) {
-                    purpPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700';
-                    purpPill.textContent = 'Memuat DB...';
-                }
-                return;
-            }
-
-            if (synced) {
-                if (badge) {
-                    badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sheets-50 text-sheets-700 border border-sheets-200';
-                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sheets-600"></span> Google Sheets Connected`;
-                }
-                if (instPill) {
-                    instPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sheets-100 text-sheets-800';
-                    instPill.innerHTML = `<i class="fa-solid fa-database mr-0.5"></i> Sinkron Sheets`;
-                }
-                if (purpPill) {
-                    purpPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sheets-100 text-sheets-800';
-                    purpPill.innerHTML = `<i class="fa-solid fa-database mr-0.5"></i> Sinkron Sheets`;
-                }
-            } else {
-                if (badge) {
-                    badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
-                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Lokal`;
-                }
-                if (instPill) {
-                    instPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
-                    instPill.textContent = 'Mode Lokal';
-                }
-                if (purpPill) {
-                    purpPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
-                    purpPill.textContent = 'Mode Lokal';
-                }
-            }
-        }
-
-        async function fetchFromGoogleSheets(showNotification = true) {
-            const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
-            if (!webhookUrl) {
-                if (showNotification) {
-                    showToast('URL Google Apps Script belum diatur. Klik ikon colokan di kanan atas.', 'info');
-                }
-                return;
-            }
-
-            setDbStatusBadge(false, true);
-            const syncIcon = document.querySelector('#btn-sync-db i');
-            if (syncIcon) syncIcon.classList.add('fa-spin');
-
-            try {
-                const separator = webhookUrl.includes('?') ? '&' : '?';
-                const response = await fetch(`${webhookUrl}${separator}t=${Date.now()}`, {
-                    method: 'GET',
-                    redirect: 'follow'
-                });
-                const result = await response.json();
-
-                if (result && result.status === 'success') {
-                    if (Array.isArray(result.institutions) && result.institutions.length > 0) {
-                        institutions = result.institutions;
-                    } else if (institutions.length > 0) {
-                        syncToGoogleSheets('SEED_MASTER', { institutions, purposes: [], users: [] });
-                    }
-
-                    if (Array.isArray(result.purposes) && result.purposes.length > 0) {
-                        purposes = result.purposes;
-                    } else if (purposes.length > 0) {
-                        syncToGoogleSheets('SEED_MASTER', { institutions: [], purposes, users: [] });
-                    }
-
-                    if (Array.isArray(result.users) && result.users.length > 0) {
-                        users = result.users;
-                    } else if (users.length > 0) {
-                        syncToGoogleSheets('SEED_MASTER', { institutions: [], purposes: [], users });
-                    }
-
-                    if (Array.isArray(result.visitors) && result.visitors.length > 0) {
-                        visitors = result.visitors;
-                    }
-
-                    saveToStorage();
-                    refreshUI();
-                    setDbStatusBadge(true, false);
-                    if (showNotification) {
-                        showToast(`Database tersinkronisasi (${institutions.length} Institusi, ${purposes.length} Tujuan, ${users.length} User).`, 'success');
-                    }
-                } else {
-                    throw new Error(result?.message || 'Format respons Apps Script tidak valid');
-                }
-            } catch (err) {
-                console.error('Gagal membaca dari Google Sheets:', err);
-                setDbStatusBadge(false, false);
-                if (showNotification) {
-                    showToast('Gagal memuat data dari Google Sheets. Pastikan Code.gs sudah di-deploy versi terbaru.', 'error');
-                }
-            } finally {
-                if (syncIcon) syncIcon.classList.remove('fa-spin');
-            }
-        }
-
-        async function syncToGoogleSheets(action, payload) {
-            const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
-            if (!webhookUrl) return;
-
-            try {
-                await fetch(webhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action, data: payload })
-                });
-                setDbStatusBadge(true, false);
-            } catch (err) {
-                console.error('Gagal mengirim data ke Google Sheets:', err);
-                showToast('Gagal mengirim ke Google Sheets, tersimpan lokal.', 'error');
+                showToast('URL Webhook dihapus. Kembali ke Mode Penyimpanan Lokal.', 'info');
             }
         }
 
@@ -2474,44 +2597,148 @@
             localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
             loadAllData();
             refreshUI();
-            switchTab('registrasi');
-            showToast('Data demo berhasil diatur ulang ke kondisi awal.', 'info');
+            renderAuthState();
+            closeSettingsModal();
+            showToast('Data demo lokal berhasil dikembalikan ke pengaturan awal.', 'info');
         }
 
-        // --- 11. UTILITIES & TOAST ---
+        async function fetchFromGoogleSheets(notify = false) {
+            const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+            if (!webhookUrl) {
+                setDbStatusBadge(false);
+                if (notify) showToast('Masukkan URL Google Apps Script di menu pengaturan (ikon plug) terlebih dahulu.', 'error');
+                return;
+            }
+
+            const syncBtn = document.getElementById('btn-sync-db');
+            if (syncBtn) syncBtn.querySelector('i').classList.add('fa-spin');
+            setDbStatusBadge(false, true);
+
+            try {
+                const res = await fetch(webhookUrl, { method: 'GET', redirect: 'follow' });
+                const result = await res.json();
+
+                if (result && result.status === 'success') {
+                    let needsSeed = false;
+
+                    if (Array.isArray(result.institutions) && result.institutions.length > 0) {
+                        institutions = result.institutions;
+                    } else {
+                        needsSeed = true;
+                    }
+
+                    if (Array.isArray(result.purposes) && result.purposes.length > 0) {
+                        purposes = result.purposes;
+                    } else {
+                        needsSeed = true;
+                    }
+
+                    if (Array.isArray(result.users) && result.users.length > 0) {
+                        users = result.users;
+                    } else {
+                        needsSeed = true;
+                    }
+
+                    if (Array.isArray(result.visitors) && result.visitors.length > 0) {
+                        const localPhotoMap = {};
+                        visitors.forEach(lv => { if (lv.foto) localPhotoMap[lv.id] = lv.foto; });
+                        visitors = result.visitors.map(sv => ({
+                            ...sv,
+                            foto: sv.foto || localPhotoMap[sv.id] || ''
+                        }));
+                    }
+
+                    if (needsSeed) {
+                        await syncToGoogleSheets('SEED_MASTER', { institutions, purposes, users });
+                    }
+
+                    if (activeUser) {
+                        activeUser = users.find(u => u.username.toLowerCase() === activeUser.username.toLowerCase()) || null;
+                    }
+
+                    saveToStorage();
+                    refreshUI();
+                    renderAuthState();
+                    setDbStatusBadge(true);
+                    if (notify) showToast(`Sinkronisasi berhasil: ${institutions.length} Institusi, ${purposes.length} Tujuan, & ${users.length} User dimuat.`, 'success');
+                } else {
+                    setDbStatusBadge(false);
+                    if (notify) showToast('Respons Google Sheets tidak valid. Pastikan Code.gs sudah di-deploy ulang.', 'error');
+                }
+            } catch (err) {
+                console.warn('Gagal mengambil data dari Google Sheets:', err);
+                setDbStatusBadge(false);
+                if (notify) showToast('Gagal terhubung ke Google Sheets. Periksa URL /exec dan izin akses "Anyone".', 'error');
+            } finally {
+                if (syncBtn) syncBtn.querySelector('i').classList.remove('fa-spin');
+            }
+        }
+
+        async function syncToGoogleSheets(action, payloadData) {
+            const webhookUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+            if (!webhookUrl) return;
+
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action,
+                        timestamp: new Date().toISOString(),
+                        data: payloadData
+                    })
+                });
+            } catch (err) {
+                console.warn('Gagal mengirim data ke Google Sheets Webhook:', err);
+            }
+        }
+
+        // --- 10. HELPERS & TOAST ---
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;');
         }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-slate-900 text-white border-l-4 border-sheets-500',
-                error: 'bg-red-900 text-white border-l-4 border-red-400',
-                info: 'bg-blue-900 text-white border-l-4 border-blue-400'
+            const colors = {
+                success: 'bg-slate-900 text-white border-sheets-500',
+                error: 'bg-red-600 text-white border-red-800',
+                info: 'bg-blue-600 text-white border-blue-800'
             };
             const icons = {
                 success: 'fa-circle-check text-sheets-400',
-                error: 'fa-triangle-exclamation text-red-300',
-                info: 'fa-circle-info text-blue-300'
+                error: 'fa-circle-exclamation text-white',
+                info: 'fa-circle-info text-white'
             };
 
-            toast.className = `${styles[type] || styles.success} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+            toast.className = `${colors[type] || colors.success} border-l-4 px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-xs font-medium pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
             toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-base"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
 
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
             setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
+                toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3800);
+            }, 3500);
         }
     </script>
 </body>
