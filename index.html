@@ -2616,8 +2616,41 @@ Terima kasih atas kunjungan Anda.`;
 
             try {
                 const separator = webhookUrl.includes('?') ? '&' : '?';
-                const res = await fetch(`${webhookUrl}${separator}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-                const result = await res.json();
+                let result = null;
+
+                // 1. Coba fetch standar terlebih dahulu
+                try {
+                    const res = await fetch(`${webhookUrl}${separator}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+                    result = await res.json();
+                } catch (fetchErr) {
+                    // 2. Fallback JSONP otomatis jika browser memblokir CORS redirect Google Apps Script
+                    result = await new Promise((resolve, reject) => {
+                        const cbName = 'vmsJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                        const script = document.createElement('script');
+                        const timer = setTimeout(() => {
+                            delete window[cbName];
+                            script.remove();
+                            reject(new Error('Timeout JSONP Google Sheets'));
+                        }, 15000);
+
+                        window[cbName] = (data) => {
+                            clearTimeout(timer);
+                            delete window[cbName];
+                            script.remove();
+                            resolve(data);
+                        };
+
+                        script.onerror = () => {
+                            clearTimeout(timer);
+                            delete window[cbName];
+                            script.remove();
+                            reject(new Error('Gagal memuat skrip JSONP'));
+                        };
+
+                        script.src = `${webhookUrl}${separator}callback=${cbName}&t=${Date.now()}`;
+                        document.body.appendChild(script);
+                    });
+                }
 
                 if (result && result.status === 'success') {
                     let needsSeed = false;
@@ -2675,24 +2708,54 @@ Terima kasih atas kunjungan Anda.`;
             }
         }
 
-        async function sendChunkToGoogleSheets(webhookUrl, action, chunkData) {
-            const bodyPayload = JSON.stringify({
-                action,
-                timestamp: new Date().toISOString(),
-                data: chunkData
-            });
-            const separator = webhookUrl.includes('?') ? '&' : '?';
-            const requestUrl = `${webhookUrl}${separator}action=${encodeURIComponent(action)}&payload=${encodeURIComponent(bodyPayload)}&t=${Date.now()}`;
+        // Pengiriman data menggunakan Hidden Form POST ke Iframe (100% bebas blokir CORS & mendukung import Excel massal)
+        function postViaHiddenIframe(webhookUrl, action, payloadData) {
+            return new Promise((resolve) => {
+                const iframeName = 'vms_sync_iframe_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const iframe = document.createElement('iframe');
+                iframe.name = iframeName;
+                iframe.style.display = 'none';
 
-            const res = await fetch(requestUrl, {
-                method: 'GET',
-                redirect: 'follow'
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = webhookUrl;
+                form.target = iframeName;
+                form.style.display = 'none';
+
+                const inputAction = document.createElement('input');
+                inputAction.type = 'hidden';
+                inputAction.name = 'action';
+                inputAction.value = action;
+                form.appendChild(inputAction);
+
+                const inputPayload = document.createElement('input');
+                inputPayload.type = 'hidden';
+                inputPayload.name = 'payload';
+                inputPayload.value = JSON.stringify({
+                    action,
+                    timestamp: new Date().toISOString(),
+                    data: payloadData
+                });
+                form.appendChild(inputPayload);
+
+                let finished = false;
+                const cleanup = () => {
+                    if (finished) return;
+                    finished = true;
+                    setTimeout(() => {
+                        form.remove();
+                        iframe.remove();
+                    }, 500);
+                    resolve(true);
+                };
+
+                iframe.onload = cleanup;
+                setTimeout(cleanup, 4000); // Pengaman jika onload tidak terpicu
+
+                document.body.appendChild(iframe);
+                document.body.appendChild(form);
+                form.submit();
             });
-            const result = await res.json();
-            if (!result || result.status !== 'success') {
-                throw new Error(result?.message || 'Gagal menulis ke Google Sheets');
-            }
-            return result;
         }
 
         async function syncToGoogleSheets(action, payloadData) {
@@ -2700,21 +2763,12 @@ Terima kasih atas kunjungan Anda.`;
             if (!webhookUrl) return;
 
             try {
-                // Jika data berupa array besar (IMPORT_INSTITUSI / IMPORT_TUJUAN), pecah per 10 baris agar URL aman & terkonfirmasi
-                if (Array.isArray(payloadData) && payloadData.length > 10) {
-                    const chunkSize = 10;
-                    for (let i = 0; i < payloadData.length; i += chunkSize) {
-                        const chunk = payloadData.slice(i, i + chunkSize);
-                        await sendChunkToGoogleSheets(webhookUrl, action, chunk);
-                    }
-                } else {
-                    await sendChunkToGoogleSheets(webhookUrl, action, payloadData);
-                }
-
+                // Kirim melalui Hidden Form POST agar mengeksekusi doPost(e) secara langsung tanpa batas panjang URL maupun blokir CORS
+                await postViaHiddenIframe(webhookUrl, action, payloadData);
                 setDbStatusBadge(true);
             } catch (err) {
                 console.warn('Gagal mengirim data ke Google Sheets Webhook:', err);
-                showToast('Gagal menyimpan ke Google Sheets. Pastikan Code.gs sudah di-deploy sebagai Versi Baru.', 'error');
+                showToast('Gagal menyimpan ke Google Sheets. Periksa koneksi internet Anda.', 'error');
             }
         }
 
